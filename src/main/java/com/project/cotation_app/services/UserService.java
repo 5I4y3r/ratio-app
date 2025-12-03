@@ -4,13 +4,15 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.project.cotation_app.exceptions.EmailAlreadyExistsException;
-import com.project.cotation_app.exceptions.UserNotFoundException;
-import com.project.cotation_app.exceptions.UsernameAlreadyExistsException;
+import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
+import com.project.cotation_app.exceptions.ResourceNotFoundException;
 import com.project.cotation_app.model.User;
 import com.project.cotation_app.repository.UserRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
+@Transactional
 public class UserService {
     private final UserRepository userRepository;
 
@@ -18,16 +20,16 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public List<User> listUsers(){
+    public List<User> getUsers(){
         return userRepository.findAll();
     }
 
-    public User listUserById(long id){
+    public User getUserById(long id){
         return userRepository.findById(id)
-        .orElseThrow(() -> new UserNotFoundException("User with ID " + id + " not found"));
+        .orElseThrow(() -> new ResourceNotFoundException("User with ID " + id + " not found"));
     }
 
-    public User registerUser(User user){
+    public User postUser(User user){
         validateUserForRegistration(user);
         User savedUser = userRepository.save(user);
         return savedUser;
@@ -35,7 +37,7 @@ public class UserService {
 
     public void deleteUser(long id){
         if(! userRepository.existsById(id)){
-            throw new UserNotFoundException("User with ID " + id + " not found");
+            throw new ResourceNotFoundException("User with ID " + id + " not found");
         }
         userRepository.deleteById(id);
     }
@@ -43,10 +45,10 @@ public class UserService {
     public void validateUserForRegistration(User user){
 
         if (userRepository.existsByUsername(user.getUsername())){
-            throw new UsernameAlreadyExistsException("This username is already registered");
+            throw new ResourceAlreadyExistsException("This username is already registered");
         }
         if (userRepository.existsByEmail(user.getEmail())){
-            throw new EmailAlreadyExistsException("This email is already registered");
+            throw new ResourceAlreadyExistsException("This email is already registered");
         }
     }
 
