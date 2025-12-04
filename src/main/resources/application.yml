@@ -1,23 +1,23 @@
 #yml file
 spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/mydatabase
-    username: myuser
-    password: mypassword
-    driver-class-name: org.postgresql.Driver
-    hikari:
-      maximum-pool-size: 10
-  
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-    open-in-view: false
+    datasource:
+        url: ${DOCKER_COTATION_DB_URL}
+        username: ${DOCKER_DB_USERNAME}
+        password: ${DOCKER_DB_PASSWORD}
+        driver-class-name: org.postgresql.Driver
+        hikari:
+            maximum-pool-size: 10
+
+    jpa:
+        hibernate:
+            ddl-auto: update
+        show-sql: true
+        properties:
+            hibernate:
+                dialect: org.hibernate.dialect.PostgreSQLDialect
+                format_sql: true
+        open-in-view: false
 
 logging:
-  level:
-    '[org.hibernate.SQL]': DEBUG
+    level:
+        '[org.hibernate.SQL]': DEBUG
