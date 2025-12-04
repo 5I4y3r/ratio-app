@@ -2,7 +2,6 @@ package com.project.cotation_app.model;
 
 import java.time.LocalDateTime;
 
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import jakarta.persistence.Column;
@@ -23,7 +22,7 @@ public class Currency {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @Column(nullable = false, columnDefinition = "Long storing number of smallest units to make a satoshi (e.g., 78 USD cents for 1 satoshi)'")
+    @Column(nullable = false, name = "cotation_per_satoshi")
     private Long cotationPerSatoshi;
 
     @UpdateTimestamp
