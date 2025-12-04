@@ -17,10 +17,11 @@ public class User {
 
     @Column(nullable = false, unique = true)
     private String username;
+
     @Column(nullable = false)
     private String email;
 
-    public User(){};
+    protected User(){};
 
     public User(String username, String email){
         this.username = username;

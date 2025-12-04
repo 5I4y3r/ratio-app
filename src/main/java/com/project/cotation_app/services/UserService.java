@@ -24,7 +24,7 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public User getUserById(long id){
+    public User getUserById(Long id){
         return userRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("User with ID " + id + " not found"));
     }
@@ -35,7 +35,7 @@ public class UserService {
         return savedUser;
     }
 
-    public void deleteUser(long id){
+    public void deleteUserById(Long id){
         if(! userRepository.existsById(id)){
             throw new ResourceNotFoundException("User with ID " + id + " not found");
         }

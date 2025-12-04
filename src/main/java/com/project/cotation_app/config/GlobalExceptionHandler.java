@@ -34,4 +34,15 @@ public class GlobalExceptionHandler {
         body.put("timestamp", LocalDateTime.now());
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgumentException(
+        IllegalArgumentException ex) {
+            Map <String, Object> body = new LinkedHashMap<>();
+            body.put("error", "Illegal Argument Exception");
+            body.put("message", ex.getMessage());
+            body.put("status", HttpStatus.BAD_REQUEST.value());
+            body.put("timestamp", LocalDateTime.now());
+            return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
 }
