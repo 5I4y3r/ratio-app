@@ -1,17 +1,17 @@
 #yml file
 spring:
     datasource:
-        url: jdbc:postgresql://localhost:5432/cotation_app
-        username: devUser
-        password: devPass
+        url: ${POSTGRES_DB_URL}
+        username: ${POSTGRES_USER}
+        password: ${POSTGRES_PASSWORD}
         driver-class-name: org.postgresql.Driver
         hikari:
             maximum-pool-size: 10
-            connection-timeout: 60000  # Increase for Docker startup
+            connection-timeout: 60000 # Increase for Docker startup
 
     jpa:
         hibernate:
-            ddl-auto: update  # Consider 'validate' or 'none' for production
+            ddl-auto: update # Consider 'validate' or 'none' for production
         show-sql: true
         properties:
             hibernate:
@@ -26,4 +26,6 @@ spring:
 logging:
     level:
         '[org.hibernate.SQL]': DEBUG
-        '[org.hibernate.type.descriptor.sql.BasicBinder]': TRACE  # Shows parameter values
+        '[org.hibernate.type.descriptor.sql.BasicBinder]': TRACE # Shows parameter values
+
+spring.config.import: optional:file:.env[.properties]
