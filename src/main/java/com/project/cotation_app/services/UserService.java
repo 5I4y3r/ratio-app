@@ -12,7 +12,6 @@ import com.project.cotation_app.repository.UserRepository;
 import jakarta.transaction.Transactional;
 
 @Service
-@Transactional
 public class UserService {
     private final UserRepository userRepository;
 
@@ -29,12 +28,14 @@ public class UserService {
         .orElseThrow(() -> new ResourceNotFoundException("User with ID " + id + " not found"));
     }
 
+    @Transactional
     public User postUser(User user){
         validateUserForRegistration(user);
         User savedUser = userRepository.save(user);
         return savedUser;
     }
 
+    @Transactional
     public void deleteUserById(Long id){
         if(! userRepository.existsById(id)){
             throw new ResourceNotFoundException("User with ID " + id + " not found");

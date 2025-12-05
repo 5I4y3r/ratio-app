@@ -29,6 +29,7 @@ public class CurrencyService {
             .orElseThrow(() -> new ResourceNotFoundException("Currency with id " + id + " not found"));
     }
 
+    @Transactional
     public Currency postCurrency(Currency currency){
         validateCurrencyForRegistration(currency);
         Currency savedCurrency = currencyRepository.save(currency);
