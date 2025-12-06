@@ -7,14 +7,18 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.project.cotation_app.model.Currency;
+import com.project.cotation_app.requests.CurrencyRequest;
 import com.project.cotation_app.services.CurrencyService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 
@@ -40,8 +44,8 @@ public class CurrencyController {
     }
 
     @PostMapping
-    public ResponseEntity<Currency> postCurrency(@RequestBody Currency currency) {
-        Currency savedCurrency = currencyService.postCurrency(currency);
+    public ResponseEntity<Currency> postCurrency(@Valid @RequestBody CurrencyRequest currencyRequest) {
+        Currency savedCurrency = currencyService.postCurrency(currencyRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedCurrency);
     }
 
@@ -51,7 +55,7 @@ public class CurrencyController {
         return ResponseEntity.noContent().build();
     }
     
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<Currency> updateCotationById(@PathVariable Long id, @RequestBody Map<String, Long> request){
         Long newCotation = request.get("cotation");
         if (newCotation == null){

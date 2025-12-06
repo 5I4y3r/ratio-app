@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.http.*;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
@@ -40,6 +42,17 @@ public class GlobalExceptionHandler {
         IllegalArgumentException ex) {
             Map <String, Object> body = new LinkedHashMap<>();
             body.put("error", "Illegal Argument Exception");
+            body.put("message", ex.getMessage());
+            body.put("status", HttpStatus.BAD_REQUEST.value());
+            body.put("timestamp", LocalDateTime.now());
+            return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleIllegalArgument(
+        MethodArgumentNotValidException ex) {
+            Map <String, Object> body = new LinkedHashMap<>();
+            body.put("error", "Method Argument Not Valid Exception");
             body.put("message", ex.getMessage());
             body.put("status", HttpStatus.BAD_REQUEST.value());
             body.put("timestamp", LocalDateTime.now());

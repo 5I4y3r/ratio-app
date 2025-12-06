@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.project.cotation_app.model.User;
+import com.project.cotation_app.requests.UserRequest;
 import com.project.cotation_app.services.UserService;
 
 import jakarta.validation.Valid;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 @RestController
@@ -41,8 +44,8 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> postUser(@Valid @RequestBody User user){
-        User savedUser = userService.postUser(user);
+    public ResponseEntity<User> postUser(@Valid @RequestBody UserRequest userRequest){
+        User savedUser = userService.postUser(userRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
     }
 
@@ -50,6 +53,12 @@ public class UserController {
     public ResponseEntity<Void> deleteUserById(@PathVariable Long id){
         userService.deleteUserById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<User> updateUserById(@PathVariable Long id, @RequestBody UserRequest userRequest){
+        User updatedUser = userService.updateUserById(id, userRequest);
+        return ResponseEntity.status(HttpStatus.OK).body(updatedUser);
     }
     
 }

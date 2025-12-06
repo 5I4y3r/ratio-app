@@ -6,18 +6,22 @@ import org.springframework.stereotype.Service;
 
 import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
 import com.project.cotation_app.exceptions.ResourceNotFoundException;
+import com.project.cotation_app.mapper.CurrencyMapper;
 import com.project.cotation_app.model.Currency;
 import com.project.cotation_app.repository.CurrencyRepository;
+import com.project.cotation_app.requests.CurrencyRequest;
 
 import jakarta.transaction.Transactional;
 
 @Service
 public class CurrencyService {
     private final CurrencyRepository currencyRepository;
+    private final CurrencyMapper currencyMapper;
     private final long MAX_COTATION_VALUE = 1000000000L;
 
-    public CurrencyService(CurrencyRepository currencyRepository){
+    public CurrencyService(CurrencyRepository currencyRepository, CurrencyMapper currencyMapper){
         this.currencyRepository = currencyRepository;
+        this.currencyMapper = currencyMapper;
     }
 
     public List<Currency> getCurrencies(){
@@ -30,8 +34,10 @@ public class CurrencyService {
     }
 
     @Transactional
-    public Currency postCurrency(Currency currency){
-        validateCurrencyForRegistration(currency);
+    public Currency postCurrency(CurrencyRequest currencyRequest){
+        validateCurrencyForRegistration(currencyRequest);
+        Currency currency = currencyMapper.toEntity(currencyRequest);
+
         Currency savedCurrency = currencyRepository.save(currency);
         return savedCurrency;
     }
@@ -44,8 +50,8 @@ public class CurrencyService {
         currencyRepository.deleteById(id);
     }
 
-    public void validateCurrencyForRegistration(Currency currency){
-        if (currencyRepository.existsByName(currency.getName())){
+    public void validateCurrencyForRegistration(CurrencyRequest currencyRequest){
+        if (currencyRepository.existsByName(currencyRequest.getName())){
             throw new ResourceAlreadyExistsException("This name is already registered");
         }
     }
