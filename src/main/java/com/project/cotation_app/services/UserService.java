@@ -1,7 +1,8 @@
 package com.project.cotation_app.services;
 
-import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
@@ -23,8 +24,8 @@ public class UserService {
         this.userMapper = userMapper;
     }
 
-    public List<User> getUsers(){
-        return userRepository.findAll();
+    public Page<User> getUsers(Pageable pageable){
+        return userRepository.findAll(pageable);
     }
 
     public User getUserById(Long id){

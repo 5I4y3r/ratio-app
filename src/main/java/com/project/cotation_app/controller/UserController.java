@@ -11,6 +11,8 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,8 +34,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List <User>> getUsers() {
-        List<User> users = userService.getUsers();
+    public ResponseEntity<Page <User>> getUsers(Pageable pageable) {
+        Page<User> users = userService.getUsers(pageable);
         return ResponseEntity.ok(users);
     }
 

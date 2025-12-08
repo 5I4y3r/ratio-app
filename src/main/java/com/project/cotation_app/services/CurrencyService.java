@@ -2,6 +2,8 @@ package com.project.cotation_app.services;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
@@ -24,8 +26,8 @@ public class CurrencyService {
         this.currencyMapper = currencyMapper;
     }
 
-    public List<Currency> getCurrencies(){
-        return currencyRepository.findAll();
+    public Page<Currency> getCurrencies(Pageable pageable){
+        return currencyRepository.findAll(pageable);
     }
 
     public Currency getCurrencyById(Long id){

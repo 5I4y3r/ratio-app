@@ -3,6 +3,8 @@ package com.project.cotation_app.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -32,8 +34,8 @@ public class CurrencyController {
     }
 
     @GetMapping
-    public ResponseEntity<List <Currency>> getCurrencies() {
-        List<Currency> currencies= currencyService.getCurrencies();
+    public ResponseEntity<Page <Currency>> getCurrencies(Pageable pageable) {
+        Page<Currency> currencies= currencyService.getCurrencies(pageable);
         return ResponseEntity.ok(currencies);
     }
 

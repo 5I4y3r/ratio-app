@@ -12,5 +12,6 @@ public interface CurrencyMapper {
     Currency toEntity(CurrencyRequest request);
     
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "lastUpdated", ignore = true)
     void updateEntity(@MappingTarget Currency currency, CurrencyRequest request);
 }
