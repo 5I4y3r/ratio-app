@@ -1,6 +1,5 @@
 package com.project.cotation_app.controller;
 
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
@@ -21,6 +20,7 @@ import com.project.cotation_app.services.CurrencyService;
 import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 
@@ -65,5 +65,11 @@ public class CurrencyController {
         }
         Currency updatedCurrency = currencyService.updateCurrencyCotationPerSatoshiById(id, newCotation);
         return ResponseEntity.ok(updatedCurrency);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Currency> updateCurrencyById(@PathVariable Long id, @RequestBody CurrencyRequest currencyRequest){
+        Currency updatedCurrency = currencyService.updateCurrencyById(id, currencyRequest);
+        return ResponseEntity.status(HttpStatus.OK).body(updatedCurrency);
     }
 }

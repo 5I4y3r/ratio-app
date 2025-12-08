@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Builder;
 
 @Entity
 @Table(name = "currencies")
@@ -31,6 +32,7 @@ public class Currency {
 
     protected Currency(){};
 
+    @Builder
     public Currency(String name, Long cotationPerSatoshi){
         this.name = name;
         this.cotationPerSatoshi = cotationPerSatoshi;
@@ -66,6 +68,12 @@ public class Currency {
 
     public void setLastUpdated(LocalDateTime lastUpdated) {
         this.lastUpdated = lastUpdated;
+    }
+
+    @Override
+    public String toString() {
+        return "Currency [id=" + id + ", name=" + name + ", cotationPerSatoshi=" + cotationPerSatoshi + ", lastUpdated="
+                + lastUpdated + "]";
     };
 
 }

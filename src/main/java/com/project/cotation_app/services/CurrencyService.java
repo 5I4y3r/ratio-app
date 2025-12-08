@@ -10,8 +10,10 @@ import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
 import com.project.cotation_app.exceptions.ResourceNotFoundException;
 import com.project.cotation_app.mapper.CurrencyMapper;
 import com.project.cotation_app.model.Currency;
+import com.project.cotation_app.model.User;
 import com.project.cotation_app.repository.CurrencyRepository;
 import com.project.cotation_app.requests.CurrencyRequest;
+import com.project.cotation_app.requests.UserRequest;
 
 import jakarta.transaction.Transactional;
 
@@ -80,4 +82,21 @@ public class CurrencyService {
         }
     }
 
+    @Transactional
+    public Currency updateCurrencyById(Long id, CurrencyRequest currencyRequest){
+        Currency currency = getCurrencyById(id);
+        validateCurrencyForUpdate(currencyRequest, currency);
+        
+        currencyMapper.updateEntity(currency ,currencyRequest);
+        Currency updatedCurrency = currencyRepository.save(currency);
+        return updatedCurrency;
+    }
+
+    public void validateCurrencyForUpdate(CurrencyRequest request, Currency currentCurrency) {
+        if (!request.getName().equals(currentCurrency.getName())) {
+            if (currencyRepository.existsByName(request.getName())) {
+                throw new ResourceAlreadyExistsException("Name already taken");
+            }
+        }
+    }
 }
