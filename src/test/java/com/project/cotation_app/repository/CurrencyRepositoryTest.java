@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import com.project.cotation_app.model.Currency;
+import com.project.cotation_app.util.CurrencyCreator;
 
 @DataJpaTest
 @DisplayName("Tests for currency repository")
@@ -21,7 +22,7 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("Save persists currency when successful")
     public void save_PersistCurrency_WhenSuccessful(){
-        Currency currency = createCurrency("ethereum", 111L);
+        Currency currency = CurrencyCreator.createCurrency("ethereum", 111L);
         Currency savedCurrency = currencyRepository.save(currency);
 
         Assertions.assertThat(savedCurrency).isNotNull();
@@ -32,7 +33,7 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("Save updates currency when successful")
     public void save_UpdateCurrency_WhenSuccessful(){
-        Currency currency = createCurrency("ethereum", 111L);
+        Currency currency = CurrencyCreator.createCurrency("ethereum", 111L);
         Currency savedCurrency = currencyRepository.save(currency);
 
         savedCurrency.setName("bitcoach");
@@ -51,7 +52,7 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("Delete removes currency when successful")
     public void delete_RemoveCurrency_WhenSuccessful(){
-        Currency currency = createCurrency("ethereum", 111L);
+        Currency currency = CurrencyCreator.createCurrency("ethereum", 111L);
         Currency savedCurrency = currencyRepository.save(currency);
 
         currencyRepository.delete(savedCurrency);
@@ -63,7 +64,7 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("existsByName returns true if a case sensitive match for the currency name  is found")
     public void existsByName_ReturnsTrue_WhenCaseSensitivelyMatched(){
-        Currency currency = createCurrency("ethereum", 111L);
+        Currency currency = CurrencyCreator.createCurrency("ethereum", 111L);
         Currency savedCurrency = currencyRepository.save(currency);
 
         boolean existsCurrency = currencyRepository.existsByName(savedCurrency.getName());
@@ -74,7 +75,7 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("existsByName returns false if when name does not match case-sensitively")
     public void existsByName_ReturnsFalse_WhenNotCaseInsensitivelyMatched(){
-        Currency currency = createCurrency("ethereum", 111L);
+        Currency currency = CurrencyCreator.createCurrency("ethereum", 111L);
         Currency savedCurrency = currencyRepository.save(currency);
 
         boolean existsCurrency = currencyRepository.existsByName(savedCurrency.getName().toUpperCase());
@@ -93,7 +94,7 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("Save throws DataIntegrityViolationException when name is null")
     public void save_ThrowsDataIntegrityViolationException_WhenNameIsNull(){
-        Currency currency = createCurrency(null, 111L);
+        Currency currency = CurrencyCreator.createCurrency(null, 111L);
 
         Assertions.assertThatThrownBy(() -> currencyRepository.save(currency))
             .isInstanceOf(DataIntegrityViolationException.class);
@@ -102,16 +103,9 @@ public class CurrencyRepositoryTest {
     @Test
     @DisplayName("Save throws DataIntegrityViolationException when cotation is null")
     public void save_ThrowsDataIntegrityViolationException_WhenCotationIsNull(){
-        Currency currency = createCurrency("satoshi", null);
+        Currency currency = CurrencyCreator.createCurrency("satoshi", null);
 
         Assertions.assertThatExceptionOfType(DataIntegrityViolationException.class)
             .isThrownBy(() -> currencyRepository.save(currency));
-    }
-
-    private Currency createCurrency(String name, Long cotationPerSatoshi){
-        return Currency.builder()
-            .name(name)
-            .cotationPerSatoshi(cotationPerSatoshi)
-            .build();
     }
 }

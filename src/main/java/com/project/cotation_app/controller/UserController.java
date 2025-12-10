@@ -9,7 +9,6 @@ import com.project.cotation_app.services.UserService;
 
 import jakarta.validation.Valid;
 
-import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -58,7 +57,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUserById(@PathVariable Long id, @RequestBody UserRequest userRequest){
+    public ResponseEntity<User> updateUserById(@PathVariable Long id, @Valid @RequestBody UserRequest userRequest){
         User updatedUser = userService.updateUserById(id, userRequest);
         return ResponseEntity.status(HttpStatus.OK).body(updatedUser);
     }

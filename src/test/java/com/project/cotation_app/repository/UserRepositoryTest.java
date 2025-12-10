@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import com.project.cotation_app.model.User;
+import com.project.cotation_app.util.UserCreator;
 
 
 @DataJpaTest
@@ -21,7 +22,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save persists user when successful")
     public void save_PersistUser_WhenSuccessful(){
-        User user = createUser("michael", "dou@las");
+        User user = UserCreator.createUser("michael", "dou@las");
         User savedUser = userRepository.save(user);
 
         Assertions.assertThat(savedUser).isNotNull();
@@ -34,7 +35,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save updates user when successful")
     public void save_UpdateUser_WhenSuccessful(){
-        User user = createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel");
         User savedUser = userRepository.save(user);
 
         savedUser.setUsername("Imperador");
@@ -50,7 +51,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Delete removes user when successful")
     public void delete_RemoveUser_WhenSuccessful(){
-        User user = createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel");
         User savedUser = userRepository.save(user);
 
         userRepository.delete(savedUser);
@@ -62,7 +63,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("ExistsByUsername returns true if a case sensitive match for an username is found")
     public void existsByUsername_ReturnsTrue_WhenCaseSensitivelyMatched(){
-        User user = createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel");
         User savedUser = userRepository.save(user);
 
         boolean existsUsername = userRepository.existsByUsername(savedUser.getUsername());
@@ -79,7 +80,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("ExistsByEmail returns true if a case sensitive match for an email is found")
     public void existsByEmail_ReturnsTrue_WhenCaseSensitivelyMatched(){
-        User user = createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel");
         User savedUser = userRepository.save(user);
 
         boolean existsEmail = userRepository.existsByEmail(savedUser.getEmail());
@@ -96,7 +97,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save throws DataIntegrityViolationException when username is null")
     public void save_ThrowsDataIntegrityViolation_WhenUsernameIsNull(){
-        User user = createUser( null, "dou@las");
+        User user = UserCreator.createUser( null, "dou@las");
         Assertions.assertThatThrownBy(() -> userRepository.save(user))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
@@ -104,19 +105,11 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save throws DataIntegrityViolationException when username is not unique")
     public void save_ThrowsDataIntegrityViolation_WhenUsernameIsNotUnique(){
-        User user = createUser( "elias", "dou@las");
+        User user = UserCreator.createUser( "elias", "dou@las");
         userRepository.save(user);
         
-        User newUser = createUser("elias", "dou@las");
+        User newUser = UserCreator.createUser("elias", "dou@las");
         Assertions.assertThatExceptionOfType(DataIntegrityViolationException.class)
             .isThrownBy(() -> userRepository.save(newUser));
     }
-
-    private User createUser(String username, String email){
-        return User.builder()
-            .username(username)
-            .email(email)
-            .build();
-    }
-
 }

@@ -1,6 +1,5 @@
 package com.project.cotation_app.services;
 
-import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,10 +9,8 @@ import com.project.cotation_app.exceptions.ResourceAlreadyExistsException;
 import com.project.cotation_app.exceptions.ResourceNotFoundException;
 import com.project.cotation_app.mapper.CurrencyMapper;
 import com.project.cotation_app.model.Currency;
-import com.project.cotation_app.model.User;
 import com.project.cotation_app.repository.CurrencyRepository;
 import com.project.cotation_app.requests.CurrencyRequest;
-import com.project.cotation_app.requests.UserRequest;
 
 import jakarta.transaction.Transactional;
 
