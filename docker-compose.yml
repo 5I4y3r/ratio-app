@@ -2,7 +2,7 @@ version: '3.8'
 services:
     postgres:
         image: postgres:15-alpine
-        container_name: postgres_cotation_app
+        container_name: postgres_ratio_app
         environment:
             POSTGRES_DB: ${POSTGRES_DB}
             POSTGRES_USER: ${POSTGRES_USER}

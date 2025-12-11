@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.project</groupId>
-	<artifactId>cotation-app</artifactId>
+	<artifactId>ratio-app</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>cotation-app</name>
+	<name>ration-app</name>
 	<description>Demo project for Spring Boot</description>
 	<url/>
 	<licenses>
