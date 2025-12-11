@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -13,13 +12,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.project.cotation_app.exceptions.ResourceNotFoundException;
 import com.project.cotation_app.model.User;
@@ -27,26 +25,17 @@ import com.project.cotation_app.requests.UserRequest;
 import com.project.cotation_app.services.UserService;
 import com.project.cotation_app.util.UserCreator;
 
-@ExtendWith(SpringExtension.class)
+@ExtendWith(MockitoExtension.class)
 public class UserControllerTest {
     @InjectMocks
     private UserController userController;
     @Mock
     private UserService userServiceMock;
     
-    
-    private Page<User> buildMockUserPage(){
-        List<User> content = List.of(UserCreator.createValidUser("feitan", "genei@ryodan", 1L), 
-            UserCreator.createValidUser("finks", "geney@ryodan", 2L));
-
-        PageRequest pageable = PageRequest.of(0, 10);
-        return new PageImpl<>(content, pageable, content.size());
-    }
-
     @Test
     @DisplayName("getUsers returns page of users when successful")
     void getUsers_ReturnsUserPageWithList_WhenSuccessful(){
-        Page<User> mockPage = buildMockUserPage();
+        Page<User> mockPage = UserCreator.buildMockUserPage();
         when(userServiceMock.getUsers(any(Pageable.class))).thenReturn(mockPage);
         Pageable pageable = PageRequest.of(0, 10);
 
@@ -54,9 +43,9 @@ public class UserControllerTest {
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody().getContent())
-            .hasSize(2)
+            .hasSize(3)
             .extracting(User::getUsername)
-            .contains("feitan", "finks");
+            .contains("feitan", "finks", "machi");
     }
 
     @Test

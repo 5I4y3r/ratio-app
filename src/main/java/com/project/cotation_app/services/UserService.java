@@ -69,7 +69,7 @@ public class UserService {
         
         if (!request.getEmail().equals(currentUser.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {
-                throw new ResourceAlreadyExistsException("Email already registered");
+                throw new ResourceAlreadyExistsException("Email already taken");
             }
         }
     }

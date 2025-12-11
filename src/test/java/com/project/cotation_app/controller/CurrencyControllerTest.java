@@ -13,13 +13,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.project.cotation_app.exceptions.ResourceNotFoundException;
 import com.project.cotation_app.model.Currency;
@@ -27,7 +27,7 @@ import com.project.cotation_app.requests.CurrencyRequest;
 import com.project.cotation_app.services.CurrencyService;
 import com.project.cotation_app.util.CurrencyCreator;
 
-@ExtendWith(SpringExtension.class)
+@ExtendWith(MockitoExtension.class)
 public class CurrencyControllerTest {
     @InjectMocks
     private CurrencyController currencyController;
