@@ -6,13 +6,11 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.data.domain.Page;
@@ -63,7 +61,7 @@ public class UserControllerTest {
 
     @Test
     @DisplayName("getUserById returns user response when successful")
-    void getUsersById_ReturnsUser_WhenSuccessful(){
+    void getUserById_ReturnsUser_WhenSuccessful(){
         Long id = 44L;
         when(userServiceMock.getUserById(id)).thenReturn(
             UserCreator.createValidUser("kurapika", "hunta@kurta", id)
@@ -78,8 +76,8 @@ public class UserControllerTest {
     }
 
     @Test
-    @DisplayName("getUserById returns user response when successful")
-    void getUsersById_ThrowsException_WhenUserNotFound(){
+    @DisplayName("getUserById throws exception when user not found")
+    void getUserById_ThrowsException_WhenUserNotFound(){
         Long id = 44L;
 
         when(userServiceMock.getUserById(id)).thenThrow(new ResourceNotFoundException("User with ID " + id + " not found"));
@@ -109,8 +107,8 @@ public class UserControllerTest {
     }
 
     @Test
-    @DisplayName("deleteUserById returns no content when successful")
-    void deleteUserById_ReturnsUser_WhenSuccessful(){
+    @DisplayName("deleteUserById returns no content response when successful")
+    void deleteUserById_ReturnsNoContent_WhenSuccessful(){
         
         doNothing().when(userServiceMock).deleteUserById(any());
 
