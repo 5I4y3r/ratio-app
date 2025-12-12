@@ -18,7 +18,7 @@ import jakarta.transaction.Transactional;
 public class CurrencyService {
     private final CurrencyRepository currencyRepository;
     private final CurrencyMapper currencyMapper;
-    private final long MAX_COTATION_VALUE = 1000000000L;
+    private final long MAX_RATIO_VALUE = 1000000000L;
 
     public CurrencyService(CurrencyRepository currencyRepository, CurrencyMapper currencyMapper){
         this.currencyRepository = currencyRepository;
@@ -57,15 +57,6 @@ public class CurrencyService {
         }
     }
 
-    @Transactional
-    public Currency updateCurrencyRatioPerSatoshiById(Long idCurrency, Long newRatio){
-        validateRatio( newRatio );
-        Currency currency = currencyRepository.findById(idCurrency)
-            .orElseThrow(() -> new ResourceNotFoundException("Currency with id " + idCurrency + " not found"));
-        currency.setRatioPerSatoshi(newRatio);
-        return currencyRepository.save(currency);
-    }
-
     private void validateRatio(Long ratio) {
         if (ratio == null) {
             throw new IllegalArgumentException("Ratio cannot be null");
@@ -73,9 +64,9 @@ public class CurrencyService {
         if (ratio <= 0) {
             throw new IllegalArgumentException("Ratio must be above 0");
         }
-        if (ratio > MAX_COTATION_VALUE) {
+        if (ratio > MAX_RATIO_VALUE) {
             throw new IllegalArgumentException(
-                "Ratio exceeds maximum allowed value: " + MAX_COTATION_VALUE);
+                "Ratio exceeds maximum allowed value: " + MAX_RATIO_VALUE);
         }
     }
 

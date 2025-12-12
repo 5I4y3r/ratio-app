@@ -22,6 +22,7 @@ public class CurrencyRequest {
     @Positive(message = "Ratio should be above 0")
     private Long ratioPerSatoshi;
 
+    private String description;
 
     public String getName() {
         return name;

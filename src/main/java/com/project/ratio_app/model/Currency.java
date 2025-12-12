@@ -36,4 +36,7 @@ public class Currency {
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime lastUpdated;
+
+    @Column(nullable = true)
+    private String description;
 }

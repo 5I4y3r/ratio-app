@@ -79,7 +79,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("postCurrency returns saved currency when successful")
     void postCurrency_ReturnsCurrency_WhenSuccessful() {
-        CurrencyRequest request = new CurrencyRequest("BTC", 1000L);
+        CurrencyRequest request = new CurrencyRequest("BTC", 1000L, "grams per satoshi");
         Currency mapped = CurrencyCreator.createValidCurrency("BTC", 1000L, null);
         Currency saved = CurrencyCreator.createValidCurrency("BTC", 1000L, 1L);
 
@@ -96,7 +96,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("postCurrency throws exception when name already exists")
     void postCurrency_ThrowsException_WhenNameExists() {
-        CurrencyRequest request = new CurrencyRequest("BTC", 1000L);
+        CurrencyRequest request = new CurrencyRequest("BTC", 1000L, "grams per satoshi");
 
         when(currencyRepository.existsByName("BTC")).thenReturn(true);
 
@@ -125,69 +125,12 @@ class CurrencyServiceTest {
             .hasMessage("Currency with id 1 not found");
     }
 
-
-    @Test
-    @DisplayName("updateCurrencyRatioPerSatoshiById updates ratio when valid")
-    void updateCurrencyRatio_Updates_WhenValid() {
-        Currency currency = CurrencyCreator.createValidCurrency("BTC", 1000L, 1L);
-        when(currencyRepository.findById(1L)).thenReturn(Optional.of(currency));
-        when(currencyRepository.save(currency)).thenReturn(currency);
-
-        Currency result = currencyService.updateCurrencyRatioPerSatoshiById(1L, 900L);
-
-        Assertions.assertThat(result.getRatioPerSatoshi()).isEqualTo(900L);
-    }
-
-    @Test
-    @DisplayName("updateCurrencyRatio throws when new ratio is null")
-    void updateCurrencyRatio_ThrowsException_WhenNull() {
-        Assertions.assertThatThrownBy(() ->
-            currencyService.updateCurrencyRatioPerSatoshiById(1L, null)
-        )
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessage("Ratio cannot be null");
-    }
-
-    @Test
-    @DisplayName("updateCurrencyRatio throws IllegalArgument exception when new ratio <= 0")
-    void updateCurrencyRatio_ThrowsException_WhenZeroOrNegative() {
-        Assertions.assertThatThrownBy(() ->
-            currencyService.updateCurrencyRatioPerSatoshiById(1L, 0L)
-        )
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessage("Ratio must be above 0");
-    }
-
-    @Test
-    @DisplayName("updateCurrencyRatio throws when new ratio exceeds max")
-    void updateCurrencyRatio_ThrowsException_WhenAboveMax() {
-        Assertions.assertThatThrownBy(() ->
-            currencyService.updateCurrencyRatioPerSatoshiById(1L, 1_000_000_001L)
-        )
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("exceeds maximum allowed value");
-    }
-
-    @Test
-    @DisplayName("updateCurrencyRatio throws when currency does not exist")
-    void updateCurrencyRatio_Throws_CurrencyNotFound() {
-        when(currencyRepository.findById(1L)).thenReturn(Optional.empty());
-
-        Assertions.assertThatThrownBy(() ->
-            currencyService.updateCurrencyRatioPerSatoshiById(1L, 100L)
-        )
-        .isInstanceOf(ResourceNotFoundException.class)
-        .hasMessage("Currency with id 1 not found");
-    }
-
-
-
     @Test
     @DisplayName("updateCurrencyById updates currency successfully")
     void updateCurrencyById_Updates_WhenSuccessful() {
         Long id = 10L;
 
-        CurrencyRequest request = new CurrencyRequest("ETH", 2000L);
+        CurrencyRequest request = new CurrencyRequest("ETH", 2000L, "unit per satoshi");
         Currency existing = CurrencyCreator.createValidCurrency("BTC", 1000L, 10L);
         Currency updated = CurrencyCreator.createValidCurrency("ETH", 2000L, 10L);
 
@@ -205,7 +148,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("updateCurrencyById throws when updated name already exists")
     void updateCurrencyById_Throws_WhenNameExists() {
-        CurrencyRequest request = new CurrencyRequest("BTC", 3000L);
+        CurrencyRequest request = new CurrencyRequest("BTC", 3000L, null);
         Currency existingCurrency = CurrencyCreator.createValidCurrency("ETH", 2000L, 1L);
 
         when(currencyRepository.findById(1L)).thenReturn(Optional.of(existingCurrency));
