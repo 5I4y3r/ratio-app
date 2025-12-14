@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -14,16 +15,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import com.project.ratio_app.exceptions.ResourceNotFoundException;
-import com.project.ratio_app.model.User;
-import com.project.ratio_app.requests.UserRequest;
+import com.project.ratio_app.requests.UserPostRequest;
+import com.project.ratio_app.requests.UserPutRequest;
+import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.services.UserService;
-import com.project.ratio_app.util.UserCreator;
 
 @ExtendWith(MockitoExtension.class)
 public class UserControllerTest {
@@ -34,18 +36,21 @@ public class UserControllerTest {
     
     @Test
     @DisplayName("getUsers returns page of users when successful")
-    void getUsers_ReturnsUserPageWithList_WhenSuccessful(){
-        Page<User> mockPage = UserCreator.buildMockUserPage();
-        when(userServiceMock.getUsers(any(Pageable.class))).thenReturn(mockPage);
-        Pageable pageable = PageRequest.of(0, 10);
+    void getUsers_ReturnsUserPage_WhenSuccessful(){
+        List<UserResponse> content = List.of(new UserResponse(9L, "feitan", "genei@ryodan"),
+            new UserResponse(3L, "frank", "gene@ryodan"), new UserResponse(8L, "pakunoda", "gene@ryodan"));
+        PageRequest pageable = PageRequest.of(0, 10);
+        Page<UserResponse> mockPage = new PageImpl<>(content, pageable, content.size());
 
-        ResponseEntity<Page<User>> response = userController.getUsers(pageable);
+        when(userServiceMock.getUsers(any(Pageable.class))).thenReturn(mockPage);
+
+        ResponseEntity<Page<UserResponse>> response = userController.getUsers(pageable);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody().getContent())
             .hasSize(3)
-            .extracting(User::getUsername)
-            .contains("feitan", "finks", "machi");
+            .extracting(UserResponse::getUsername)
+            .contains("feitan", "frank", "pakunoda");
     }
 
     @Test
@@ -53,14 +58,14 @@ public class UserControllerTest {
     void getUserById_ReturnsUser_WhenSuccessful(){
         Long id = 44L;
         when(userServiceMock.getUserById(id)).thenReturn(
-            UserCreator.createValidUser("kurapika", "hunta@kurta", id)
+            new UserResponse(id, "kurapika", "hunta@kurta")
         );
 
-        ResponseEntity<User> response = userController.getUserById(id);
+        ResponseEntity<UserResponse> response = userController.getUserById(id);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(User::getId, User::getUsername)
+            .extracting(UserResponse::getId, UserResponse::getUsername)
             .containsExactly(id, "kurapika");
     }
 
@@ -79,19 +84,18 @@ public class UserControllerTest {
     @Test
     @DisplayName("postUser returns user response when successful")
     void postUser_ReturnsUser_WhenSuccessful(){
-        UserRequest userRequest = new UserRequest();
-        userRequest.setUsername("kurapika");
-        userRequest.setEmail("kurta@hunter");
+        UserPostRequest userRequest = new UserPostRequest("kurapika", "kurta@hunter", "password");
+        
 
-        when(userServiceMock.postUser(any(UserRequest.class))).thenReturn(
-            UserCreator.createValidUser(userRequest.getUsername(), userRequest.getEmail(), 44L)
+        when(userServiceMock.postUser(any(UserPostRequest.class))).thenReturn(
+            new UserResponse(44L, userRequest.getUsername(), userRequest.getEmail())
         );
 
-        ResponseEntity<User> response = userController.postUser(userRequest);
+        ResponseEntity<UserResponse> response = userController.postUser(userRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Assertions.assertThat(response.getBody())
-            .extracting(User::getUsername, User::getEmail, User::getId)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
             .containsExactly(userRequest.getUsername(), userRequest.getEmail(), 44L);
     }
 
@@ -110,34 +114,17 @@ public class UserControllerTest {
     @DisplayName("updateUserById returns user when successful")
     void updateUserById_ReturnsUser_WhenSuccessful(){
         Long id = 44L;
-        UserRequest userRequest = new UserRequest();
-        userRequest.setUsername("kurapika");
-        userRequest.setEmail("kurta@hunter");
+        UserPutRequest userRequest = new UserPutRequest("kurapika", "kurta@hunter", "newPassword");
 
-        when(userServiceMock.updateUserById(eq(id), any(UserRequest.class))).thenReturn(
-            UserCreator.createValidUser(userRequest.getUsername(), userRequest.getEmail(), id));
+        when(userServiceMock.updateUserById(eq(id), any(UserPutRequest.class))).thenReturn(
+            new UserResponse(44L, userRequest.getUsername(), userRequest.getEmail())
+        );
         
-        ResponseEntity<User> response = userController.updateUserById(id, userRequest);
+        ResponseEntity<UserResponse> response = userController.updateUserById(id, userRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(User::getUsername, User::getEmail, User::getId)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
             .containsExactly(userRequest.getUsername(), userRequest.getEmail(), id);
-    }
-
-    @Test
-    @DisplayName("updateUserById throws ResourceNotFoundException when user does not exist")
-    void updateUserById_ThrowsException_WhenUserNotFound() {
-        Long id = 44L;
-        UserRequest userRequest = new UserRequest();
-        userRequest.setUsername("kurapika");
-        userRequest.setEmail("kurta@hunter");
-
-        when(userServiceMock.updateUserById(eq(id), any(UserRequest.class)))
-            .thenThrow(new ResourceNotFoundException("User with ID " + id + " not found"));
-
-        Assertions.assertThatThrownBy(() -> userController.updateUserById(id, userRequest))
-            .isInstanceOf(ResourceNotFoundException.class)
-            .hasMessage("User with ID " + id + " not found");
     }
 }

@@ -25,8 +25,10 @@ import org.springframework.http.ResponseEntity;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
-import com.project.ratio_app.requests.UserRequest;
+import com.project.ratio_app.requests.UserPostRequest;
+import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.PageResponse;
+import com.project.ratio_app.responses.UserResponse;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -46,53 +48,53 @@ public class UserControllerIT{
     @Test
     @DisplayName("getUsers returns page of users when successful")
     void getUsers_ReturnsUserPageWithList_WhenSuccessful(){
-        userRepository.save(new User(null, "Stubbs", "stubb@pequod"));
-        ResponseEntity<PageResponse <User>> response = testRestTemplate.exchange("/users",
+        userRepository.save(new User(null, "Stubbs", "stubb@pequod", "encodedPassword"));
+        ResponseEntity<PageResponse <UserResponse>> response = testRestTemplate.exchange("/users",
             HttpMethod.GET,
             null,
-            new ParameterizedTypeReference<PageResponse<User>>() {}
+            new ParameterizedTypeReference<PageResponse<UserResponse>>() {}
         );
 
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody().getContent())
             .hasSize(1)
-            .extracting(User::getEmail)
+            .extracting(UserResponse::getEmail)
             .contains("stubb@pequod");
     }
 
     @Test
     @DisplayName("getUserById returns user response when successful")
     void getUserById_ReturnsUser_WhenSuccessful(){
-        User user = userRepository.save(new User(null, "Stubbs", "stubb@pequod"));
+        User user = userRepository.save(new User(null, "Stubbs", "stubb@pequod", "encodedPassword"));
 
-        ResponseEntity<User> response = testRestTemplate.exchange("/users/" + user.getId(),
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/" + user.getId(),
             HttpMethod.GET,
             null,
-            User.class
+            UserResponse.class
         );
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(User::getUsername, User::getEmail)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail)
             .containsExactly("Stubbs", "stubb@pequod");
     }
 
     @Test
     @DisplayName("postUser returns user response when successful")
     void postUser_ReturnsUser_WhenSuccessful(){
-        UserRequest userRequest = new UserRequest("hisoka", "j@ryodan");
+        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
         
-        ResponseEntity<User> response = testRestTemplate.exchange("/users",
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users",
             HttpMethod.POST,
             new HttpEntity<>(userRequest),
-            User.class
+            UserResponse.class
         );
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Assertions.assertThat(response.getBody().getId()).isNotNull();
         Assertions.assertThat(response.getBody())
-            .extracting(User::getUsername, User::getEmail)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail)
             .containsExactly(userRequest.getUsername(), userRequest.getEmail());
             
     }
@@ -100,7 +102,7 @@ public class UserControllerIT{
     @Test
     @DisplayName("deleteUserById returns no content response when successful")
     void deleteUserById_ReturnsNoContent_WhenSuccessful(){
-        User user = userRepository.save(new User(null, "flask", "kPost@pequod"));
+        User user = userRepository.save(new User(null, "flask", "kPost@pequod", "kingpost"));
 
         ResponseEntity<Void> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.DELETE,
@@ -120,18 +122,18 @@ public class UserControllerIT{
     @Test
     @DisplayName("updateUserById returns user when successful")
     void updateUserById_ReturnsUser_WhenSuccessful(){
-        User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod"));
-        UserRequest userRequest = new UserRequest("Ishmael", "call@pequod");
-        ResponseEntity<User> response = testRestTemplate.exchange("/users/{id}",
+        User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod", "password"));
+        UserPutRequest userRequest = new UserPutRequest("Ishmael", "call@pequod", "encodedPassword");
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.PUT,
             new HttpEntity<>(userRequest),
-            User.class,
+            UserResponse.class,
             user.getId()
         );
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(User::getUsername, User::getEmail, User::getId)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
             .containsExactly(userRequest.getUsername(), userRequest.getEmail(), user.getId());
     }
 
@@ -139,7 +141,7 @@ public class UserControllerIT{
     @DisplayName("updateUserById returns not found status when user does not exist")
     void updateUserById_ReturnsNotFound_WhenUserNotFound() {
         Long id = 44L;
-        UserRequest userRequest = new UserRequest("kurapika", "kurta@hunter");
+        UserPutRequest userRequest = new UserPutRequest("kurapika", "kurta@hunter", null);
 
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.PUT,
@@ -155,8 +157,8 @@ public class UserControllerIT{
     @Test
     @DisplayName("updateUserById returns bad request exception when request is invalid")
     void updateUserById_ReturnsBadRequest_WhenRequestIsInvalid(){
-        User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod"));
-        UserRequest userRequest = new UserRequest(null, "call@pequod");
+        User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod", "password"));
+        UserPutRequest userRequest = new UserPutRequest(null, "callpequod", null);
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.PUT,
             new HttpEntity<>(userRequest),

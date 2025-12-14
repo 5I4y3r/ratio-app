@@ -1,8 +1,10 @@
 package com.project.ratio_app.services;
 
 
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.project.ratio_app.exceptions.ResourceAlreadyExistsException;
@@ -10,7 +12,9 @@ import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.mapper.UserMapper;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
-import com.project.ratio_app.requests.UserRequest;
+import com.project.ratio_app.requests.UserPostRequest;
+import com.project.ratio_app.requests.UserPutRequest;
+import com.project.ratio_app.responses.UserResponse;
 
 import jakarta.transaction.Transactional;
 
@@ -18,28 +22,34 @@ import jakarta.transaction.Transactional;
 public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper){
+    public UserService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder){
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public Page<User> getUsers(Pageable pageable){
-        return userRepository.findAll(pageable);
+    public Page<UserResponse> getUsers(Pageable pageable){
+        return userRepository.findAll(pageable)
+        .map(userMapper::toResponse);
     }
 
-    public User getUserById(Long id){
-        return userRepository.findById(id)
+    public UserResponse getUserById(Long id){
+        User user =  userRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("User with ID " + id + " not found"));
+        return userMapper.toResponse(user);
     }
 
     @Transactional
-    public User postUser(UserRequest userRequest){
+    public UserResponse postUser(UserPostRequest userRequest){
         validateUserForRegistration(userRequest);
+        
         User user = userMapper.toEntity(userRequest);
+        user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
 
         User savedUser = userRepository.save(user);
-        return savedUser;
+        return userMapper.toResponse(savedUser);
     }
 
     @Transactional
@@ -50,7 +60,7 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
-    public void validateUserForRegistration(UserRequest userRequest){
+    private void validateUserForRegistration(UserPostRequest userRequest){
 
         if (userRepository.existsByUsername(userRequest.getUsername())){
             throw new ResourceAlreadyExistsException("This username is already registered");
@@ -60,14 +70,14 @@ public class UserService {
         }
     }
 
-    public void validateUserForUpdate(UserRequest request, User currentUser) {
-        if (!request.getUsername().equals(currentUser.getUsername())) {
+    private void validateUserForUpdate(UserPutRequest request, User currentUser) {
+        if ( request.getUsername() != null && !request.getUsername().equals(currentUser.getUsername())) {
             if (userRepository.existsByUsername(request.getUsername())) {
                 throw new ResourceAlreadyExistsException("Username already taken");
             }
         }
         
-        if (!request.getEmail().equals(currentUser.getEmail())) {
+        if ( request.getEmail() != null && !request.getEmail().equals(currentUser.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {
                 throw new ResourceAlreadyExistsException("Email already taken");
             }
@@ -75,13 +85,20 @@ public class UserService {
     }
 
     @Transactional
-    public  User updateUserById(Long id, UserRequest userRequest){
-        User user = getUserById(id);
+    public  UserResponse updateUserById(Long id, UserPutRequest userRequest){
+        User user = userRepository.findById(id)
+        .orElseThrow(() ->
+            new ResourceNotFoundException("User with ID " + id + " not found")
+        );
         validateUserForUpdate(userRequest, user);
-        
-        userMapper.updateEntity(user ,userRequest);
+
+        userMapper.updateEntity(user, userRequest);
+        if (userRequest.getPassword() != null && !userRequest.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        }
+
         User updatedUser = userRepository.save(user);
-        return updatedUser;
+        return userMapper.toResponse(updatedUser);
     }
 
 }

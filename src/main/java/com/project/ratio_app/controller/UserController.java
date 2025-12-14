@@ -4,7 +4,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.project.ratio_app.model.User;
-import com.project.ratio_app.requests.UserRequest;
+import com.project.ratio_app.requests.UserPostRequest;
+import com.project.ratio_app.requests.UserPutRequest;
+import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.services.UserService;
 
 import jakarta.validation.Valid;
@@ -33,21 +35,21 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<Page <User>> getUsers(Pageable pageable) {
-        Page<User> users = userService.getUsers(pageable);
+    public ResponseEntity<Page <UserResponse>> getUsers(Pageable pageable) {
+        Page<UserResponse> users = userService.getUsers(pageable);
         return ResponseEntity.ok(users);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
-        User user = userService.getUserById(id);
-        return ResponseEntity.ok(user);
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+        UserResponse userResponse = userService.getUserById(id);
+        return ResponseEntity.ok(userResponse);
     }
 
     @PostMapping
-    public ResponseEntity<User> postUser(@Valid @RequestBody UserRequest userRequest){
-        User savedUser = userService.postUser(userRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
+    public ResponseEntity<UserResponse> postUser(@Valid @RequestBody UserPostRequest userRequest){
+        UserResponse userResponse = userService.postUser(userRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 
     @DeleteMapping("/{id}")
@@ -57,9 +59,9 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUserById(@PathVariable Long id, @Valid @RequestBody UserRequest userRequest){
-        User updatedUser = userService.updateUserById(id, userRequest);
-        return ResponseEntity.status(HttpStatus.OK).body(updatedUser);
+    public ResponseEntity<UserResponse> updateUserById(@PathVariable Long id, @Valid @RequestBody UserPutRequest userRequest){
+        UserResponse userResponse = userService.updateUserById(id, userRequest);
+        return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
     
 }

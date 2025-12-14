@@ -41,7 +41,6 @@ public class CurrencyControllerIT {
 
     @BeforeEach
     void cleanDb() {
-        System.out.println(port);
         currencyRepository.deleteAll();
     }
 
