@@ -1,11 +1,5 @@
 package com.project.ratio_app.integration;
 
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.when;
-
 import java.util.Map;
 
 import org.assertj.core.api.Assertions;
@@ -16,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -81,6 +74,24 @@ public class UserControllerIT{
     }
 
     @Test
+    @DisplayName("getUserByUsername returns user response when successful")
+    void getUserByUsername_ReturnsUser_WhenSuccessful(){
+        userRepository.save(new User(null, "Ziggy", "star@dust", "encodedPassword"));
+
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/searchUser?username={username}",
+            HttpMethod.GET,
+            null,
+            UserResponse.class,
+            "Ziggy"
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Assertions.assertThat(response.getBody())
+            .extracting(UserResponse::getUsername, UserResponse::getEmail)
+            .containsExactly("Ziggy", "star@dust");
+    }
+
+    @Test
     @DisplayName("postUser returns user response when successful")
     void postUser_ReturnsUser_WhenSuccessful(){
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
@@ -96,6 +107,23 @@ public class UserControllerIT{
         Assertions.assertThat(response.getBody())
             .extracting(UserResponse::getUsername, UserResponse::getEmail)
             .containsExactly(userRequest.getUsername(), userRequest.getEmail());
+            
+    }
+
+    @Test
+    @DisplayName("postUser returns user response when successful")
+    void postUser_ReturnsBadRequest_WhenUsernameAlreadyTaken(){
+        userRepository.save(new User(null, "hisoka", "j@ryodan", "encodedPassword"));
+        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
+        
+        ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users",
+            HttpMethod.POST,
+            new HttpEntity<>(userRequest),
+            new ParameterizedTypeReference<Map<String, Object>>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        Assertions.assertThat(response.getBody().get("error")).isEqualTo("Resource already exists");
             
     }
 

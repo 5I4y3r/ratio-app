@@ -52,6 +52,7 @@ public class CurrencyService {
     }
 
     public void validateCurrencyForRegistration(CurrencyRequest currencyRequest){
+        validateRatio(currencyRequest.getRatioPerSatoshi());
         if (currencyRepository.existsByName(currencyRequest.getName())){
             throw new ResourceAlreadyExistsException("This name is already registered");
         }
@@ -81,6 +82,7 @@ public class CurrencyService {
     }
 
     public void validateCurrencyForUpdate(CurrencyRequest request, Currency currentCurrency) {
+        validateRatio(request.getRatioPerSatoshi());
         if (!request.getName().equals(currentCurrency.getName())) {
             if (currencyRepository.existsByName(request.getName())) {
                 throw new ResourceAlreadyExistsException("Name already taken");

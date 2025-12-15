@@ -1,17 +1,17 @@
 package com.project.ratio_app.services;
 
-
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.project.ratio_app.exceptions.InvalidCredentialsException;
 import com.project.ratio_app.exceptions.ResourceAlreadyExistsException;
 import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.mapper.UserMapper;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
+import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.UserResponse;
@@ -39,6 +39,22 @@ public class UserService {
         User user =  userRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("User with ID " + id + " not found"));
         return userMapper.toResponse(user);
+    }
+
+    public UserResponse getUserByUsername(String username){
+        User user =  userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User with username " + username + " not found"));
+        return userMapper.toResponse(user);
+    }
+
+    public User authenticateUser(UserLoginRequest userLoginRequest){
+        User user = userRepository.findByUsername(userLoginRequest.getUsername())
+            .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
+
+        if (!passwordEncoder.matches(userLoginRequest.getPassword(), user.getPassword())){
+            throw new InvalidCredentialsException("Invalid credentials");
+        }
+        return user;
     }
 
     @Transactional
@@ -73,13 +89,13 @@ public class UserService {
     private void validateUserForUpdate(UserPutRequest request, User currentUser) {
         if ( request.getUsername() != null && !request.getUsername().equals(currentUser.getUsername())) {
             if (userRepository.existsByUsername(request.getUsername())) {
-                throw new ResourceAlreadyExistsException("Username already taken");
+                throw new ResourceAlreadyExistsException("This username is already registered");
             }
         }
         
         if ( request.getEmail() != null && !request.getEmail().equals(currentUser.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {
-                throw new ResourceAlreadyExistsException("Email already taken");
+                throw new ResourceAlreadyExistsException("This email is already registered");
             }
         }
     }

@@ -1,9 +1,9 @@
 package com.project.ratio_app.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.project.ratio_app.model.User;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.UserResponse;
@@ -43,6 +43,12 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
         UserResponse userResponse = userService.getUserById(id);
+        return ResponseEntity.ok(userResponse);
+    }
+
+    @GetMapping("/searchUser")
+    public ResponseEntity<UserResponse> getUserByUsername(@RequestParam(required = false) String username) {
+        UserResponse userResponse = userService.getUserByUsername(username);
         return ResponseEntity.ok(userResponse);
     }
 

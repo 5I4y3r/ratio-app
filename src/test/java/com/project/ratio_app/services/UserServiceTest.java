@@ -1,9 +1,11 @@
 package com.project.ratio_app.services;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,11 +23,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import com.project.ratio_app.exceptions.InvalidCredentialsException;
 import com.project.ratio_app.exceptions.ResourceAlreadyExistsException;
 import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.mapper.UserMapper;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
+import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.UserResponse;
@@ -110,6 +114,28 @@ public class UserServiceTest {
             .hasMessage("User with ID " + id + " not found");
     }
 
+    @Test
+    @DisplayName("getUserByUsername returns User when successful")
+    void getUserByUsername_ReturnsUser_WhenSuccessful() {
+        String username = "hisoka";
+        when(userRepositoryMock.findByUsername(username)).thenReturn(
+            Optional.of(UserCreator.createValidUser("hisoka", "joker@ryodan", 44L))
+        );
+        when(userMapperMock.toResponse(any(User.class))).thenAnswer( invocation -> {
+            User user = invocation.getArgument(0);
+            return new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail()
+            );
+        });
+
+        UserResponse userResponse = userService.getUserByUsername(username);
+
+        Assertions.assertThat(userResponse)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
+            .containsExactly("hisoka", "joker@ryodan", 44L);
+    }
 
     @Test
     @DisplayName("deleteUserById returns void when successful")
@@ -136,7 +162,7 @@ public class UserServiceTest {
 
     @Test
     @DisplayName("postUser returns valid user when successful")
-    void testPostUser_ReturnsUser_WhenSuccessful() {
+    void postUser_ReturnsUser_WhenSuccessful() {
         UserPostRequest req = new UserPostRequest("gon", "gon@hxh", "plainPass");
         User mappedUser = new User(null, "gon", "gon@hxh", "plainPass");
         User savedUser = new User(1L, "gon", "gon@hxh", "encodedPass");
@@ -165,6 +191,37 @@ public class UserServiceTest {
         
         verify(passwordEncoder).encode("plainPass");
         verify(userRepositoryMock).save(mappedUser);
+    }
+
+    @Test
+    @DisplayName("postUser throws ResourceAlreadyExists exception when username is taken")
+    void postUser_ThrowsException_WhenUsernameAlreadyExists() {
+        UserPostRequest req = new UserPostRequest("gon", "gon@hxh", "plainPass");
+
+        when(userRepositoryMock.existsByUsername(req.getUsername())).thenReturn(true);
+     
+        Assertions.assertThatThrownBy(() -> userService.postUser(req))
+            .isInstanceOf(ResourceAlreadyExistsException.class)
+            .hasMessage("This username is already registered");
+
+        verify(userRepositoryMock, never()).save(any());
+        verify(userMapperMock, never()).toEntity(any());
+    }
+
+    @Test
+    @DisplayName("postUser throws ResourceAlreadyExists exception when email is taken")
+    void postUser_ThrowsException_WhenEmailAlreadyExists() {
+        UserPostRequest req = new UserPostRequest("gon", "gon@hxh", "plainPass");
+
+        when(userRepositoryMock.existsByUsername(req.getUsername())).thenReturn(false);
+        when(userRepositoryMock.existsByEmail(req.getEmail())).thenReturn(true);
+     
+        Assertions.assertThatThrownBy(() -> userService.postUser(req))
+            .isInstanceOf(ResourceAlreadyExistsException.class)
+            .hasMessage("This email is already registered");
+        
+        verify(userRepositoryMock, never()).save(any());
+        verify(userMapperMock, never()).toEntity(any());
     }
 
     @Test
@@ -208,6 +265,130 @@ public class UserServiceTest {
 
         verify(passwordEncoder).encode("password");
         verify(userRepositoryMock).save(savedUser);
+    }
+
+    @Test
+    @DisplayName("updateUserByID returns user when not changing password")
+    void updateUserById_ReturnsUser_WhenNotChangingPassword() {
+        Long id = 55L;
+        UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", null);
+        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+
+        when(userRepositoryMock.findById(eq(id))).thenReturn(Optional.of(savedUser));
+        when(userRepositoryMock.existsByUsername(any(String.class))).thenReturn(false);
+        when(userRepositoryMock.existsByEmail(any(String.class))).thenReturn(false);
+        
+        doAnswer(invocation -> {
+            User target = invocation.getArgument(0);
+            UserPutRequest source = invocation.getArgument(1);
+            target.setUsername(source.getUsername());
+            target.setEmail(source.getEmail());
+            return null;
+        }).when(userMapperMock).updateEntity(any(User.class), any(UserPutRequest.class));
+        
+        when(userRepositoryMock.save(savedUser)).thenReturn(savedUser);
+        when(userMapperMock.toResponse(any(User.class))).thenAnswer( invocation -> {
+            User user = invocation.getArgument(0);
+            return new UserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail()
+            );
+        });
+
+        UserResponse userResponse = userService.updateUserById(id, req);
+        
+        Assertions.assertThat(savedUser.getPassword()).isEqualTo("oldPasswordEncoded");
+        Assertions.assertThat(userResponse)
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
+            .containsExactly("starbuck", "star@pequod", 55L);
+
+        verify(passwordEncoder, never()).encode(anyString());
+        verify(userRepositoryMock).save(savedUser);
+    }
+
+    @Test
+    @DisplayName("updateUserById throws ResourceAlreadyExistsException when username already taken")
+    void updateUserById_ThrowsException_WhenUsernameAlreadyTaken() {
+        Long id = 55L;
+        UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", "password");
+        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+
+        when(userRepositoryMock.findById(id)).thenReturn(
+            Optional.of(savedUser)
+        );
+        when(userRepositoryMock.existsByUsername(eq("starbuck"))).thenReturn(true);
+
+        Assertions.assertThatThrownBy(() -> userService.updateUserById(id, req))
+            .isInstanceOf(ResourceAlreadyExistsException.class)
+            .hasMessage("This username is already registered");
+    }
+
+    @Test
+    @DisplayName("updateUserById throws ResourceAlreadyExistsException when email already taken")
+    void updateUserById_ThrowsException_WhenEmailAlreadyTaken() {
+        Long id = 55L;
+        UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", "password");
+        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+
+        when(userRepositoryMock.findById(id)).thenReturn(
+            Optional.of(savedUser)
+        );
+        when(userRepositoryMock.existsByUsername(eq("starbuck"))).thenReturn(false);
+        when(userRepositoryMock.existsByEmail(eq("star@pequod"))).thenReturn(true);
+
+        Assertions.assertThatThrownBy(() -> userService.updateUserById(id, req))
+            .isInstanceOf(ResourceAlreadyExistsException.class)
+            .hasMessage("This email is already registered");
+    }
+
+    @Test
+    @DisplayName("authenticateUser returns user when successful")
+    void authenticateUser_ReturnsUser_WhenSuccessful(){
+        UserLoginRequest request = new UserLoginRequest("spiders", "fromMars");
+        String encodedPassword = "encodedFromMars";
+        User user = new User (3L, "spiders", "from@mars", encodedPassword);
+
+        when(userRepositoryMock.findByUsername(request.getUsername())).thenReturn(
+            Optional.of(user)
+        );
+        when(passwordEncoder.matches(request.getPassword(), encodedPassword)).thenReturn( true );
+
+        User returnUser = userService.authenticateUser(request);
+
+        Assertions.assertThat(returnUser).isEqualTo(user);
+    }
+
+    @Test
+    @DisplayName("authenticateUser throw invalid credentials exceptions when user is not found")
+    void authenticateUser_throwsException_WhenUserNotFound(){
+        UserLoginRequest request = new UserLoginRequest("spiders", "fromMars");
+
+
+        when(userRepositoryMock.findByUsername(request.getUsername())).thenReturn(
+            Optional.empty()
+        );
+
+        Assertions.assertThatThrownBy(() -> userService.authenticateUser(request))
+            .isInstanceOf(InvalidCredentialsException.class)
+            .hasMessage("Invalid credentials");
+    }
+
+    @Test
+    @DisplayName("authenticateUser throw invalid credentials exceptions when password does not match")
+    void authenticateUser_throwsException_WhenPasswordDoesNotMatch(){
+        UserLoginRequest request = new UserLoginRequest("spiders", "fromMars");
+        String encodedPassword = "encodedFromMars";
+        User user = new User (3L, "spiders", "from@mars", encodedPassword);
+
+        when(userRepositoryMock.findByUsername(request.getUsername())).thenReturn(
+            Optional.of(user)
+        );
+        when(passwordEncoder.matches(request.getPassword(), encodedPassword)).thenReturn( false );
+
+        Assertions.assertThatThrownBy(() -> userService.authenticateUser(request))
+            .isInstanceOf(InvalidCredentialsException.class)
+            .hasMessage("Invalid credentials");
     }
 
 }

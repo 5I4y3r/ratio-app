@@ -10,10 +10,11 @@ import com.project.ratio_app.model.User;
 
 public class UserCreator {
     
-    public static User createUser(String username, String email){
+    public static User createUser(String username, String email, String password){
         return User.builder()
             .username(username)
             .email(email)
+            .password(password)
             .build();
     }
 
@@ -21,6 +22,7 @@ public class UserCreator {
         return User.builder()
             .username(username)
             .email(email)
+            .password("password")
             .id(id)
             .build();
     }

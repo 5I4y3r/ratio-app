@@ -1,6 +1,5 @@
 package com.project.ratio_app.integration;
 
-import java.util.HashMap;
 import java.util.Map;
 
 import org.assertj.core.api.Assertions;
@@ -18,9 +17,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.model.Currency;
-import com.project.ratio_app.model.User;
+
 import com.project.ratio_app.repository.CurrencyRepository;
 import com.project.ratio_app.requests.CurrencyRequest;
 import com.project.ratio_app.responses.PageResponse;

@@ -82,6 +82,21 @@ public class UserControllerTest {
     }
 
     @Test
+    @DisplayName("getUserByUsername returns user response when successful")
+    void getUserByUsername_ReturnsUser_WhenSuccessful(){
+        String username = "Ziggy";
+        when(userServiceMock.getUserByUsername(username)).thenReturn(
+            new UserResponse( 10L, "Ziggy", "star@dust")
+        );
+
+        ResponseEntity<UserResponse> response = userController.getUserByUsername(username);
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Assertions.assertThat(response.getBody())
+            .extracting(UserResponse::getUsername, UserResponse::getEmail)
+            .containsExactly("Ziggy", "star@dust");
+    }
+
+    @Test
     @DisplayName("postUser returns user response when successful")
     void postUser_ReturnsUser_WhenSuccessful(){
         UserPostRequest userRequest = new UserPostRequest("kurapika", "kurta@hunter", "password");

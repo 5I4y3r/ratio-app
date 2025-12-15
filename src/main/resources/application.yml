@@ -28,3 +28,6 @@ logging:
         '[org.hibernate.type.descriptor.sql.BasicBinder]': TRACE # Shows parameter values
 
 spring.config.import: optional:file:.env[.properties]
+
+jwt:
+    secret: this-is-a-very-long-secret-key-at-least-32-bytes

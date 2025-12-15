@@ -22,7 +22,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save persists user when successful")
     public void save_PersistUser_WhenSuccessful(){
-        User user = UserCreator.createUser("michael", "dou@las");
+        User user = UserCreator.createUser("elija", "wand@pequod", "donotgomate");
         User savedUser = userRepository.save(user);
 
         Assertions.assertThat(savedUser).isNotNull();
@@ -35,7 +35,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save updates user when successful")
     public void save_UpdateUser_WhenSuccessful(){
-        User user = UserCreator.createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel", "imperador");
         User savedUser = userRepository.save(user);
 
         savedUser.setUsername("Imperador");
@@ -51,7 +51,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Delete removes user when successful")
     public void delete_RemoveUser_WhenSuccessful(){
-        User user = UserCreator.createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel", "imperator");
         User savedUser = userRepository.save(user);
 
         userRepository.delete(savedUser);
@@ -63,7 +63,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("ExistsByUsername returns true if a case sensitive match for an username is found")
     public void existsByUsername_ReturnsTrue_WhenCaseSensitivelyMatched(){
-        User user = UserCreator.createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel", "&ketermerkabah");
         User savedUser = userRepository.save(user);
 
         boolean existsUsername = userRepository.existsByUsername(savedUser.getUsername());
@@ -80,7 +80,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("ExistsByEmail returns true if a case sensitive match for an email is found")
     public void existsByEmail_ReturnsTrue_WhenCaseSensitivelyMatched(){
-        User user = UserCreator.createUser("elias", "monk@bel");
+        User user = UserCreator.createUser("elias", "monk@bel", "malkuth-keter");
         User savedUser = userRepository.save(user);
 
         boolean existsEmail = userRepository.existsByEmail(savedUser.getEmail());
@@ -97,7 +97,7 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save throws DataIntegrityViolationException when username is null")
     public void save_ThrowsDataIntegrityViolation_WhenUsernameIsNull(){
-        User user = UserCreator.createUser( null, "dou@las");
+        User user = UserCreator.createUser( null, "dou@las", "farsi");
         Assertions.assertThatThrownBy(() -> userRepository.save(user))
             .isInstanceOf(DataIntegrityViolationException.class);
     }
@@ -105,10 +105,10 @@ public class UserRepositoryTest {
     @Test
     @DisplayName("Save throws DataIntegrityViolationException when username is not unique")
     public void save_ThrowsDataIntegrityViolation_WhenUsernameIsNotUnique(){
-        User user = UserCreator.createUser( "elias", "dou@las");
+        User user = UserCreator.createUser( "elias", "dou@las", "farsiyyy");
         userRepository.save(user);
         
-        User newUser = UserCreator.createUser("elias", "dou@las");
+        User newUser = UserCreator.createUser("elias", "dou@las", "sharknado");
         Assertions.assertThatExceptionOfType(DataIntegrityViolationException.class)
             .isThrownBy(() -> userRepository.save(newUser));
     }

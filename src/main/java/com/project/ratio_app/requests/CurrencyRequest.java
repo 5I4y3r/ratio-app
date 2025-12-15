@@ -39,4 +39,14 @@ public class CurrencyRequest {
     public void setRatioPerSatoshi(Long ratioPerSatoshi) {
         this.ratioPerSatoshi = ratioPerSatoshi;
     }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    
 }
