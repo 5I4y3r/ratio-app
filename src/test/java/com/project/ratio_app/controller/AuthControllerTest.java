@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.requests.UserLoginRequest;
-import com.project.ratio_app.security.JwtUtil;
+import com.project.ratio_app.security.jwt.JwtUtil;
 import com.project.ratio_app.services.UserService;
 
 @ExtendWith(MockitoExtension.class)

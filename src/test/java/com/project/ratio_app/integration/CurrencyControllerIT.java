@@ -13,19 +13,25 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.ActiveProfiles;
 
 import com.project.ratio_app.model.Currency;
-
+import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.CurrencyRepository;
+import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.CurrencyRequest;
+import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.util.CurrencyCreator;
+import com.project.ratio_app.util.AuthorizationSetting;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase
+@ActiveProfiles("test")
 public class CurrencyControllerIT {
     
     @Autowired
@@ -34,12 +40,33 @@ public class CurrencyControllerIT {
     @Autowired
     private CurrencyRepository currencyRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @LocalServerPort
     private int port;
 
-    @BeforeEach
+    private HttpHeaders headers;
+
+    @Autowired
+    private AuthorizationSetting authorizationSetting;
+
+    
     void cleanDb() {
         currencyRepository.deleteAll();
+        userRepository.deleteAll();
+    }
+
+    void setupAuthentication() {
+        headers = authorizationSetting.authenticatedHeaders(
+            "Tom", "major@tom", "canYouHearMe"
+        );
+    }
+
+    @BeforeEach
+    void setup(){
+        cleanDb();
+        setupAuthentication();
     }
 
     @Test
@@ -50,7 +77,7 @@ public class CurrencyControllerIT {
 
         ResponseEntity<PageResponse <Currency>> response = testRestTemplate.exchange("/currencies",
             HttpMethod.GET,
-            null,
+            new HttpEntity<>(headers),
             new ParameterizedTypeReference<PageResponse<Currency>>() {}
         );
 
@@ -68,7 +95,7 @@ public class CurrencyControllerIT {
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies/" + currency.getId(),
             HttpMethod.GET,
-            null,
+            new HttpEntity<>(headers),
             Currency.class
         );
 
@@ -85,7 +112,7 @@ public class CurrencyControllerIT {
 
         ResponseEntity<Void> response = testRestTemplate.exchange("/currencies/{id}",
             HttpMethod.GET,
-            null,
+            new HttpEntity<>(headers),
             Void.class,
             id
         );
@@ -100,7 +127,7 @@ public class CurrencyControllerIT {
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies",
             HttpMethod.POST,
-            new HttpEntity<>(currencyRequest),
+            new HttpEntity<>(currencyRequest, headers),
             Currency.class
         );
 
@@ -114,18 +141,22 @@ public class CurrencyControllerIT {
     @DisplayName("deleteCurrencyById returns no content response when successful")
     void deleteCurrencyById_ReturnsNoContent_WhenSuccessful(){
         Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", 111L));
-        
+        HttpEntity<?> entity = new HttpEntity<>(headers);
+
         ResponseEntity<Void> response = testRestTemplate.exchange("/currencies/{id}",
             HttpMethod.DELETE,
-            null,
+            entity,
             Void.class,
             currency.getId()
         );
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         Assertions.assertThat(currencyRepository.existsById(currency.getId())).isFalse();
 
-        ResponseEntity<String> getResponse = testRestTemplate.getForEntity("/currencies/{id}",
-            String.class, currency.getId()
+        ResponseEntity<String> getResponse = testRestTemplate.exchange("/currencies/{id}",
+            HttpMethod.GET,
+            entity,
+            String.class,
+            currency.getId()
         );
         Assertions.assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
@@ -139,7 +170,7 @@ public class CurrencyControllerIT {
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies/{id}",
             HttpMethod.PUT,
-            new HttpEntity<>(currencyRequest),
+            new HttpEntity<>(currencyRequest, headers),
             Currency.class,
             currency.getId()
         );
@@ -158,7 +189,7 @@ public class CurrencyControllerIT {
 
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/currencies/{id}",
             HttpMethod.PUT,
-            new HttpEntity<>(currencyRequest),
+            new HttpEntity<>(currencyRequest, headers),
             new ParameterizedTypeReference<Map<String, Object>>() {},
             id
         );

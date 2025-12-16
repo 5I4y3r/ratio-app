@@ -1,4 +1,4 @@
-package com.project.ratio_app.security;
+package com.project.ratio_app.security.jwt;
 
 
 import java.nio.charset.StandardCharsets;

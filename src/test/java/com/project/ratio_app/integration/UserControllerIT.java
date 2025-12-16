@@ -17,6 +17,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
@@ -25,10 +26,12 @@ import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.responses.UserResponse;
+import com.project.ratio_app.util.AuthorizationSetting;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase
+@ActiveProfiles("test")
 public class UserControllerIT{
     @Autowired
     private TestRestTemplate testRestTemplate;
@@ -36,29 +39,30 @@ public class UserControllerIT{
     @Autowired
     private UserRepository userRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private HttpHeaders headers;
     
-    @BeforeEach
+    @Autowired
+    private AuthorizationSetting authorizationSetting;
+
     void cleanDb() {
         userRepository.deleteAll();
-        userRepository.save(new User(null, "Tom", "major@tom", passwordEncoder.encode("canYouHearMe")));
     }
 
-    protected String loginAndGetToken() {
-        UserLoginRequest request =
-            new UserLoginRequest("Tom", "canYouHearMe");
+    void setupAuthentication() {
+        headers = authorizationSetting.authenticatedHeaders(
+            "Tom", "major@tom", "canYouHearMe"
+        );
+    }
 
-        return testRestTemplate
-            .postForObject("/auth/login", request, String.class);
+    @BeforeEach
+    void setup(){
+        cleanDb();
+        setupAuthentication();
     }
 
     @Test
     @DisplayName("getUsers returns page of users when successful")
     void getUsers_ReturnsUserPageWithList_WhenSuccessful(){
-        String token = loginAndGetToken();
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(token);
         HttpEntity<?> entity = new HttpEntity<>(headers);
         
         ResponseEntity<PageResponse <UserResponse>> response = testRestTemplate.exchange("/users",
@@ -76,11 +80,18 @@ public class UserControllerIT{
     }
 
     @Test
+    @DisplayName("getUsers returns 401 when no token is provided")
+    void getUsers_Returns401_WhenUnauthorized() {
+        ResponseEntity<String> response =
+            testRestTemplate.getForEntity("/users", String.class);
+
+        Assertions.assertThat(response.getStatusCode())
+            .isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
     @DisplayName("getUserById returns user response when successful")
     void getUserById_ReturnsUser_WhenSuccessful(){
-        String token = loginAndGetToken();
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(token);
         HttpEntity<?> entity = new HttpEntity<>(headers);
         User user = userRepository.save(new User(null, "Stubbs", "stubb@pequod", "encodedPassword"));
 
@@ -99,11 +110,12 @@ public class UserControllerIT{
     @Test
     @DisplayName("getUserByUsername returns user response when successful")
     void getUserByUsername_ReturnsUser_WhenSuccessful(){
+        HttpEntity<?> entity = new HttpEntity<>(headers);
         userRepository.save(new User(null, "Ziggy", "star@dust", "encodedPassword"));
 
         ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/searchUser?username={username}",
             HttpMethod.GET,
-            null,
+            entity,
             UserResponse.class,
             "Ziggy"
         );
@@ -116,12 +128,13 @@ public class UserControllerIT{
 
     @Test
     @DisplayName("postUser returns user response when successful")
-    void postUser_ReturnsUser_WhenSuccessful(){
+    void postUser_ReturnsUser_WhenSuccessful(){     
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
         
         ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users",
             HttpMethod.POST,
-            new HttpEntity<>(userRequest),
+            requestEntity,
             UserResponse.class
         );
 
@@ -138,10 +151,11 @@ public class UserControllerIT{
     void postUser_ReturnsBadRequest_WhenUsernameAlreadyTaken(){
         userRepository.save(new User(null, "hisoka", "j@ryodan", "encodedPassword"));
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
-        
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users",
             HttpMethod.POST,
-            new HttpEntity<>(userRequest),
+            requestEntity,
             new ParameterizedTypeReference<Map<String, Object>>() {}
         );
 
@@ -154,10 +168,11 @@ public class UserControllerIT{
     @DisplayName("postUser returns badRequest response when password is too short")
     void postUser_ReturnsBadRequest_WhenPasswordTooShort(){
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "hisoka1");
-        
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users",
             HttpMethod.POST,
-            new HttpEntity<>(userRequest),
+            requestEntity,
             new ParameterizedTypeReference<Map<String, Object>>() {}
         );
 
@@ -169,18 +184,24 @@ public class UserControllerIT{
     @DisplayName("deleteUserById returns no content response when successful")
     void deleteUserById_ReturnsNoContent_WhenSuccessful(){
         User user = userRepository.save(new User(null, "flask", "kPost@pequod", "kingpost"));
+        HttpEntity<?> entity = new HttpEntity<>(headers);
 
         ResponseEntity<Void> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.DELETE,
-            null,
+            entity,
             Void.class,
             user.getId()
         );
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         Assertions.assertThat(userRepository.existsById(user.getId())).isFalse();
 
-        ResponseEntity<String> getResponse = testRestTemplate.getForEntity("/users/{id}",
-            String.class, user.getId()
+        ResponseEntity<String> getResponse =
+        testRestTemplate.exchange(
+            "/users/{id}",
+            HttpMethod.GET,
+            entity,
+            String.class,
+            user.getId()
         );
         Assertions.assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
@@ -190,9 +211,11 @@ public class UserControllerIT{
     void updateUserById_ReturnsUser_WhenSuccessful(){
         User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod", "password"));
         UserPutRequest userRequest = new UserPutRequest("Ishmael", "call@pequod", "encodedPassword");
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
         ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.PUT,
-            new HttpEntity<>(userRequest),
+            requestEntity,
             UserResponse.class,
             user.getId()
         );
@@ -208,10 +231,11 @@ public class UserControllerIT{
     void updateUserById_ReturnsNotFound_WhenUserNotFound() {
         Long id = 44L;
         UserPutRequest userRequest = new UserPutRequest("kurapika", "kurta@hunter", null);
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
 
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.PUT,
-            new HttpEntity<>(userRequest),
+            requestEntity,
             new ParameterizedTypeReference<Map<String, Object>>() {},
             id
         );
@@ -225,9 +249,11 @@ public class UserControllerIT{
     void updateUserById_ReturnsBadRequest_WhenRequestIsInvalid(){
         User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod", "password"));
         UserPutRequest userRequest = new UserPutRequest(null, "callpequod", null);
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users/{id}",
             HttpMethod.PUT,
-            new HttpEntity<>(userRequest),
+            requestEntity,
             new ParameterizedTypeReference<Map<String, Object>>() {},
             user.getId()
         );

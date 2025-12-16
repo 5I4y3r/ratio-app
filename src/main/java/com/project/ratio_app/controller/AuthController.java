@@ -13,7 +13,7 @@ import com.project.ratio_app.model.User;
 import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.responses.UserResponse;
-import com.project.ratio_app.security.JwtUtil;
+import com.project.ratio_app.security.jwt.JwtUtil;
 import com.project.ratio_app.services.UserService;
 
 import jakarta.validation.Valid;

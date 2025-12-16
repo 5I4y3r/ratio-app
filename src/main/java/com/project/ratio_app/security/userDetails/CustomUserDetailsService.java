@@ -1,4 +1,4 @@
-package com.project.ratio_app.services;
+package com.project.ratio_app.security.userDetails;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
