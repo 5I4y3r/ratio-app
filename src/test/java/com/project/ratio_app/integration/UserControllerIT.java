@@ -12,12 +12,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
+import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.PageResponse;
@@ -32,19 +35,35 @@ public class UserControllerIT{
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
     @BeforeEach
     void cleanDb() {
         userRepository.deleteAll();
+        userRepository.save(new User(null, "Tom", "major@tom", passwordEncoder.encode("canYouHearMe")));
+    }
+
+    protected String loginAndGetToken() {
+        UserLoginRequest request =
+            new UserLoginRequest("Tom", "canYouHearMe");
+
+        return testRestTemplate
+            .postForObject("/auth/login", request, String.class);
     }
 
     @Test
     @DisplayName("getUsers returns page of users when successful")
     void getUsers_ReturnsUserPageWithList_WhenSuccessful(){
-        userRepository.save(new User(null, "Stubbs", "stubb@pequod", "encodedPassword"));
+        String token = loginAndGetToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        HttpEntity<?> entity = new HttpEntity<>(headers);
+        
         ResponseEntity<PageResponse <UserResponse>> response = testRestTemplate.exchange("/users",
             HttpMethod.GET,
-            null,
+            entity,
             new ParameterizedTypeReference<PageResponse<UserResponse>>() {}
         );
 
@@ -53,17 +72,21 @@ public class UserControllerIT{
         Assertions.assertThat(response.getBody().getContent())
             .hasSize(1)
             .extracting(UserResponse::getEmail)
-            .contains("stubb@pequod");
+            .contains("major@tom");
     }
 
     @Test
     @DisplayName("getUserById returns user response when successful")
     void getUserById_ReturnsUser_WhenSuccessful(){
+        String token = loginAndGetToken();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        HttpEntity<?> entity = new HttpEntity<>(headers);
         User user = userRepository.save(new User(null, "Stubbs", "stubb@pequod", "encodedPassword"));
 
         ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/" + user.getId(),
             HttpMethod.GET,
-            null,
+            entity,
             UserResponse.class
         );
 
@@ -111,7 +134,7 @@ public class UserControllerIT{
     }
 
     @Test
-    @DisplayName("postUser returns user response when successful")
+    @DisplayName("postUser returns badRequest response when username already taken")
     void postUser_ReturnsBadRequest_WhenUsernameAlreadyTaken(){
         userRepository.save(new User(null, "hisoka", "j@ryodan", "encodedPassword"));
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
@@ -125,6 +148,21 @@ public class UserControllerIT{
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
         Assertions.assertThat(response.getBody().get("error")).isEqualTo("Resource already exists");
             
+    }
+
+    @Test
+    @DisplayName("postUser returns badRequest response when password is too short")
+    void postUser_ReturnsBadRequest_WhenPasswordTooShort(){
+        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "hisoka1");
+        
+        ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users",
+            HttpMethod.POST,
+            new HttpEntity<>(userRequest),
+            new ParameterizedTypeReference<Map<String, Object>>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        Assertions.assertThat(response.getBody().get("error")).isEqualTo("Bad request exception, invalid fields");      
     }
 
     @Test

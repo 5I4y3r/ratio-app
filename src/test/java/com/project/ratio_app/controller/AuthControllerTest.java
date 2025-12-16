@@ -38,7 +38,7 @@ public class AuthControllerTest {
         when(userService.authenticateUser(request)).thenReturn(
             user
         );
-        when(jwtUtil.generateToken(user.getUsername())).thenReturn(
+        when(jwtUtil.generateToken(user)).thenReturn(
             token
         );
 
