@@ -27,6 +27,7 @@ import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.util.AuthorizationSetting;
+import com.project.ratio_app.util.UserCreator;
 
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -93,7 +94,7 @@ public class UserControllerIT{
     @DisplayName("getUserById returns user response when successful")
     void getUserById_ReturnsUser_WhenSuccessful(){
         HttpEntity<?> entity = new HttpEntity<>(headers);
-        User user = userRepository.save(new User(null, "Stubbs", "stubb@pequod", "encodedPassword"));
+        User user = userRepository.save(UserCreator.createUser("Stubbs", "stubb@pequod", "encodedPassword"));
 
         ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/" + user.getId(),
             HttpMethod.GET,
@@ -111,7 +112,7 @@ public class UserControllerIT{
     @DisplayName("getUserByUsername returns user response when successful")
     void getUserByUsername_ReturnsUser_WhenSuccessful(){
         HttpEntity<?> entity = new HttpEntity<>(headers);
-        userRepository.save(new User(null, "Ziggy", "star@dust", "encodedPassword"));
+        userRepository.save(UserCreator.createUser( "Ziggy", "star@dust", "encodedPassword"));
 
         ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/searchUser?username={username}",
             HttpMethod.GET,
@@ -149,7 +150,7 @@ public class UserControllerIT{
     @Test
     @DisplayName("postUser returns badRequest response when username already taken")
     void postUser_ReturnsBadRequest_WhenUsernameAlreadyTaken(){
-        userRepository.save(new User(null, "hisoka", "j@ryodan", "encodedPassword"));
+        userRepository.save(UserCreator.createUser("hisoka", "j@ryodan", "encodedPassword"));
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
         HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
 
@@ -183,7 +184,7 @@ public class UserControllerIT{
     @Test
     @DisplayName("deleteUserById returns no content response when successful")
     void deleteUserById_ReturnsNoContent_WhenSuccessful(){
-        User user = userRepository.save(new User(null, "flask", "kPost@pequod", "kingpost"));
+        User user = userRepository.save(UserCreator.createUser("flask", "kPost@pequod", "kingpost"));
         HttpEntity<?> entity = new HttpEntity<>(headers);
 
         ResponseEntity<Void> response = testRestTemplate.exchange("/users/{id}",
@@ -209,7 +210,7 @@ public class UserControllerIT{
     @Test
     @DisplayName("updateUserById returns user when successful")
     void updateUserById_ReturnsUser_WhenSuccessful(){
-        User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod", "password"));
+        User user = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", "password"));
         UserPutRequest userRequest = new UserPutRequest("Ishmael", "call@pequod", "encodedPassword");
         HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
 
@@ -247,7 +248,7 @@ public class UserControllerIT{
     @Test
     @DisplayName("updateUserById returns bad request exception when request is invalid")
     void updateUserById_ReturnsBadRequest_WhenRequestIsInvalid(){
-        User user = userRepository.save(new User(null, "ishmael", "wanderer@pequod", "password"));
+        User user = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", "password"));
         UserPutRequest userRequest = new UserPutRequest(null, "callpequod", null);
         HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
 

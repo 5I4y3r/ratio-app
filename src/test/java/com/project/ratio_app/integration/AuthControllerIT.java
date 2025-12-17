@@ -22,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserLoginRequest;
+import com.project.ratio_app.util.UserCreator;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase
@@ -45,7 +46,7 @@ public class AuthControllerIT {
     @DisplayName("login returns token response to authenticated user")
     void login_ReturnsToken_WhenSuccessful(){
         String encodedPassword = passwordEncoder.encode("canYouHearMe");
-        userRepository.save(new User( null, "Tom", "tom@major", encodedPassword));
+        userRepository.save(UserCreator.createUser("Tom", "tom@major", encodedPassword));
         UserLoginRequest request = new UserLoginRequest("Tom", "canYouHearMe");
         
         ResponseEntity<String> response = testRestTemplate.exchange("/auth/login",
@@ -79,7 +80,7 @@ public class AuthControllerIT {
     @DisplayName("login returns unauthorized response when password is incorrect")
     void login_returnsUnauthorizedResponse_WhenPasswordIsIncorrect(){
         String encodedPassword = passwordEncoder.encode("canYouHearMe");
-        userRepository.save(new User( null, "Tom", "tom@major", encodedPassword));
+        userRepository.save(UserCreator.createUser("Tom", "tom@major", encodedPassword));
         UserLoginRequest request = new UserLoginRequest("Tom", "CanYouHearMe");
         
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/auth/login",

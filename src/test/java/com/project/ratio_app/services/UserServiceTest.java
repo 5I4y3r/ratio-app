@@ -73,9 +73,9 @@ public class UserServiceTest {
 
         Assertions.assertThat(response.toList())
             .isNotEmpty()
-            .hasSize(3)
+            .hasSize(2)
             .extracting(UserResponse::getUsername)
-            .contains("feitan", "finks", "machi");
+            .contains("user", "admin");
     }
 
     @Test
@@ -83,7 +83,7 @@ public class UserServiceTest {
     void getUserById_ReturnsUser_WhenSuccessful() {
         Long id = 44L;
         when(userRepositoryMock.findById(id)).thenReturn(
-            Optional.of(UserCreator.createValidUser("hisoka", "joker@ryodan", id))
+            Optional.of(UserCreator.createValidUser(id, "hisoka", "joker@ryodan", null))
         );
         when(userMapperMock.toResponse(any(User.class))).thenAnswer( invocation -> {
             User user = invocation.getArgument(0);
@@ -119,7 +119,7 @@ public class UserServiceTest {
     void getUserByUsername_ReturnsUser_WhenSuccessful() {
         String username = "hisoka";
         when(userRepositoryMock.findByUsername(username)).thenReturn(
-            Optional.of(UserCreator.createValidUser("hisoka", "joker@ryodan", 44L))
+            Optional.of(UserCreator.createValidUser(44L, "hisoka", "joker@ryodan", "password"))
         );
         when(userMapperMock.toResponse(any(User.class))).thenAnswer( invocation -> {
             User user = invocation.getArgument(0);
@@ -164,8 +164,8 @@ public class UserServiceTest {
     @DisplayName("postUser returns valid user when successful")
     void postUser_ReturnsUser_WhenSuccessful() {
         UserPostRequest req = new UserPostRequest("gon", "gon@hxh", "plainPass");
-        User mappedUser = new User(null, "gon", "gon@hxh", "plainPass");
-        User savedUser = new User(1L, "gon", "gon@hxh", "encodedPass");
+        User mappedUser = UserCreator.createValidUser(null, "gon", "gon@hxh", "plainPass");
+        User savedUser = UserCreator.createValidUser(1L, "gon", "gon@hxh", "encodedPass");
 
         when(userRepositoryMock.existsByUsername(req.getUsername())).thenReturn(false);
         when(userRepositoryMock.existsByEmail(req.getEmail())).thenReturn(false);
@@ -229,7 +229,7 @@ public class UserServiceTest {
     void updateUserById_ReturnsUser_WhenSuccessful() {
         Long id = 55L;
         UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", "password");
-        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+        User savedUser = UserCreator.createValidUser(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
 
         when(userRepositoryMock.findById(eq(id))).thenReturn(Optional.of(savedUser));
         when(userRepositoryMock.existsByUsername(any(String.class))).thenReturn(false);
@@ -272,7 +272,7 @@ public class UserServiceTest {
     void updateUserById_ReturnsUser_WhenNotChangingPassword() {
         Long id = 55L;
         UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", null);
-        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+        User savedUser = UserCreator.createValidUser(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
 
         when(userRepositoryMock.findById(eq(id))).thenReturn(Optional.of(savedUser));
         when(userRepositoryMock.existsByUsername(any(String.class))).thenReturn(false);
@@ -312,7 +312,7 @@ public class UserServiceTest {
     void updateUserById_ThrowsException_WhenUsernameAlreadyTaken() {
         Long id = 55L;
         UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", "password");
-        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+        User savedUser = UserCreator.createValidUser(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
 
         when(userRepositoryMock.findById(id)).thenReturn(
             Optional.of(savedUser)
@@ -329,7 +329,7 @@ public class UserServiceTest {
     void updateUserById_ThrowsException_WhenEmailAlreadyTaken() {
         Long id = 55L;
         UserPutRequest req = new UserPutRequest("starbuck", "star@pequod", "password");
-        User savedUser = new User(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
+        User savedUser = UserCreator.createValidUser(55L, "Starbuck", "starb@pequod", "oldPasswordEncoded");
 
         when(userRepositoryMock.findById(id)).thenReturn(
             Optional.of(savedUser)
@@ -347,7 +347,7 @@ public class UserServiceTest {
     void authenticateUser_ReturnsUser_WhenSuccessful(){
         UserLoginRequest request = new UserLoginRequest("spiders", "fromMars");
         String encodedPassword = "encodedFromMars";
-        User user = new User (3L, "spiders", "from@mars", encodedPassword);
+        User user = UserCreator.createValidUser(3L, "spiders", "from@mars", encodedPassword);
 
         when(userRepositoryMock.findByUsername(request.getUsername())).thenReturn(
             Optional.of(user)
@@ -379,7 +379,7 @@ public class UserServiceTest {
     void authenticateUser_throwsException_WhenPasswordDoesNotMatch(){
         UserLoginRequest request = new UserLoginRequest("spiders", "fromMars");
         String encodedPassword = "encodedFromMars";
-        User user = new User (3L, "spiders", "from@mars", encodedPassword);
+        User user = UserCreator.createValidUser(3L, "spiders", "from@mars", encodedPassword);
 
         when(userRepositoryMock.findByUsername(request.getUsername())).thenReturn(
             Optional.of(user)

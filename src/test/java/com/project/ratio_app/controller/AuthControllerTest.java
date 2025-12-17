@@ -16,6 +16,7 @@ import com.project.ratio_app.model.User;
 import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.security.jwt.JwtUtil;
 import com.project.ratio_app.services.UserService;
+import com.project.ratio_app.util.UserCreator;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthControllerTest {
@@ -32,7 +33,7 @@ public class AuthControllerTest {
     @DisplayName("login returns token response to authenticated user")
     void login_ReturnsToken_WhenSuccessful(){
         UserLoginRequest request = new UserLoginRequest("Tom", "canYouHearMe");
-        User user = new User(404L, "Tom", "tom@major", "canYouHearMe");
+        User user = UserCreator.createValidUser(404L, "Tom", "tom@major", "canYouHearMe");
         String token = "kannstduhoermich";
 
         when(userService.authenticateUser(request)).thenReturn(

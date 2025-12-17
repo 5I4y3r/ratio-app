@@ -15,6 +15,7 @@ import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.UserResponse;
+import com.project.ratio_app.user.Role;
 
 import jakarta.transaction.Transactional;
 
@@ -63,7 +64,7 @@ public class UserService {
         
         User user = userMapper.toEntity(userRequest);
         user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
-
+        user.setRole(Role.USER);
         User savedUser = userRepository.save(user);
         return userMapper.toResponse(savedUser);
     }

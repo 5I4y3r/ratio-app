@@ -25,7 +25,7 @@ public class AuthorizationSetting {
     }
 
     public HttpHeaders authenticatedHeaders(String username, String email, String rawPassword) {
-        User user = new User(null, username, email, passwordEncoder.encode(rawPassword));
+        User user = UserCreator.createUser(username, email, passwordEncoder.encode(rawPassword));
         userRepository.save(user);
         String token = login(username, rawPassword);
         HttpHeaders headers = new HttpHeaders();
