@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,12 +43,14 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @userSecurity.isSelf(#id, authentication)")
     public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
         UserResponse userResponse = userService.getUserById(id);
         return ResponseEntity.ok(userResponse);
     }
 
     @GetMapping("/searchUser")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponse> getUserByUsername(@RequestParam(required = false) String username) {
         UserResponse userResponse = userService.getUserByUsername(username);
         return ResponseEntity.ok(userResponse);
@@ -59,16 +62,23 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 
+    @PostMapping("/admin")
+    public ResponseEntity<UserResponse> postAdmin(@Valid @RequestBody UserPostRequest userRequest){
+        UserResponse userResponse = userService.postAdmin(userRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
+    }
+
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @userSecurity.isSelf(#id, authentication)")
     public ResponseEntity<Void> deleteUserById(@PathVariable Long id){
         userService.deleteUserById(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or @userSecurity.isSelf(#id, authentication)")
     public ResponseEntity<UserResponse> updateUserById(@PathVariable Long id, @Valid @RequestBody UserPutRequest userRequest){
         UserResponse userResponse = userService.updateUserById(id, userRequest);
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
-    
 }

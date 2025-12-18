@@ -21,11 +21,11 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
-import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.responses.UserResponse;
+import com.project.ratio_app.user.Role;
 import com.project.ratio_app.util.AuthorizationSetting;
 import com.project.ratio_app.util.UserCreator;
 
@@ -44,6 +44,9 @@ public class UserControllerIT{
     
     @Autowired
     private AuthorizationSetting authorizationSetting;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     void cleanDb() {
         userRepository.deleteAll();
@@ -51,7 +54,7 @@ public class UserControllerIT{
 
     void setupAuthentication() {
         headers = authorizationSetting.authenticatedHeaders(
-            "Tom", "major@tom", "canYouHearMe"
+            "Tom", "major@tom", "canYouHearMe", Role.ADMIN
         );
     }
 
@@ -262,4 +265,65 @@ public class UserControllerIT{
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         Assertions.assertThat(response.getBody().get("error")).isEqualTo("Bad request exception, invalid fields");
     }
+
+    @Test
+    @DisplayName("getUsers returns unauthorized page when user is not admin")
+    void getUsers_ReturnsUserPageWithList_WhenUserIsNotAdmin(){
+        headers = authorizationSetting.authenticatedHeaders(
+            "Spiders", "from@mars", "canYouHearMe", Role.USER
+        );
+        HttpEntity<?> entity = new HttpEntity<>(headers);
+        
+        ResponseEntity<PageResponse <UserResponse>> response = testRestTemplate.exchange("/users",
+            HttpMethod.GET,
+            entity,
+            new ParameterizedTypeReference<PageResponse<UserResponse>>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("postUser returns unauthorized response when user is not admin")
+    void postUser_ReturnsUnauthorized_WhenUserIsNotAdmin(){
+        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "hisoka");
+        headers = authorizationSetting.authenticatedHeaders(
+            "Spiders", "from@mars", "canYouHearMe", Role.USER
+        );
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
+        ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/users",
+            HttpMethod.POST,
+            requestEntity,
+            new ParameterizedTypeReference<Map<String, Object>>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);     
+    }
+
+    @Test
+    @DisplayName("updateUserById returns user when request is of the same user")
+    void updateUserById_ReturnsUser_WhenRequestIsFromUserWithSameId(){
+        String password = "pequodRachel";
+        User user = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", passwordEncoder.encode(password)));
+        String token = authorizationSetting.login(user.getUsername(), password);
+        headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+
+        UserPutRequest userRequest = new UserPutRequest("Ishmael", "call@pequod", null);
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.PUT,
+            requestEntity,
+            UserResponse.class,
+            user.getId()
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                Assertions.assertThat(response.getBody())
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
+            .containsExactly(userRequest.getUsername(), userRequest.getEmail(), user.getId());
+    }
+
 }

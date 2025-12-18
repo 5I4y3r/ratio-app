@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserLoginRequest;
+import com.project.ratio_app.user.Role;
 
 @Component
 @Profile("test")
@@ -24,8 +25,15 @@ public class AuthorizationSetting {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public HttpHeaders authenticatedHeaders(String username, String email, String rawPassword) {
-        User user = UserCreator.createUser(username, email, passwordEncoder.encode(rawPassword));
+    public HttpHeaders authenticatedHeaders(String username, String email, String rawPassword, Role role) {
+        User user;
+        if (role == Role.ADMIN){
+            user = UserCreator.createAdmin(username, email, passwordEncoder.encode(rawPassword));
+        }
+        else{
+            user = UserCreator.createUser(username, email, passwordEncoder.encode(rawPassword));
+        }
+        
         userRepository.save(user);
         String token = login(username, rawPassword);
         HttpHeaders headers = new HttpHeaders();
@@ -33,7 +41,7 @@ public class AuthorizationSetting {
         return headers;
     }
 
-    private String login(String username, String password) {
+    public String login(String username, String password) {
         return testRestTemplate.postForObject(
             "/auth/login",
             new UserLoginRequest(username, password),

@@ -70,6 +70,17 @@ public class UserService {
     }
 
     @Transactional
+    public UserResponse postAdmin(UserPostRequest userRequest){
+        validateUserForRegistration(userRequest);
+        
+        User user = userMapper.toEntity(userRequest);
+        user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        user.setRole(Role.ADMIN);
+        User savedUser = userRepository.save(user);
+        return userMapper.toResponse(savedUser);
+    }
+
+    @Transactional
     public void deleteUserById(Long id){
         if(! userRepository.existsById(id)){
             throw new ResourceNotFoundException("User with ID " + id + " not found");

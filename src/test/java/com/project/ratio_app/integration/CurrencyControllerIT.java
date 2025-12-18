@@ -26,6 +26,7 @@ import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.CurrencyRequest;
 import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.responses.PageResponse;
+import com.project.ratio_app.user.Role;
 import com.project.ratio_app.util.CurrencyCreator;
 import com.project.ratio_app.util.AuthorizationSetting;
 
@@ -59,7 +60,7 @@ public class CurrencyControllerIT {
 
     void setupAuthentication() {
         headers = authorizationSetting.authenticatedHeaders(
-            "Tom", "major@tom", "canYouHearMe"
+            "Tom", "major@tom", "canYouHearMe", Role.ADMIN
         );
     }
 
@@ -86,6 +87,43 @@ public class CurrencyControllerIT {
             .hasSize(2)
             .extracting(Currency::getName)
             .containsExactly("gold", "silver");
+    }
+
+    @Test
+    @DisplayName("getCurrencies returns page of currencies when role is user")
+    void getCurrencies_ReturnsCurrencyPage_WhenRoleIsUser(){
+        currencyRepository.save(CurrencyCreator.createCurrency("gold", 111L));
+        currencyRepository.save(CurrencyCreator.createCurrency("silver", 77L));
+        headers = authorizationSetting.authenticatedHeaders(
+            "Ziggy", "star@dust", "canYouHearMe", Role.USER
+        );
+
+        System.out.println(headers.toString());
+        ResponseEntity<PageResponse <Currency>> response = testRestTemplate.exchange("/currencies",
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<PageResponse<Currency>>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Assertions.assertThat(response.getBody().getContent())
+            .hasSize(2)
+            .extracting(Currency::getName)
+            .containsExactly("gold", "silver");
+    }
+
+    @Test
+    @DisplayName("getCurrencies returns page of currencies when no header is sent")
+    void getCurrencies_ReturnsCurrencyPage_WhenNoHeaderIsSent(){
+        ResponseEntity<PageResponse <Currency>> response = testRestTemplate.exchange("/currencies",
+            HttpMethod.GET,
+            null,
+            new ParameterizedTypeReference<PageResponse<Currency>>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Assertions.assertThat(response.getBody().getContent())
+            .hasSize(0);    
     }
 
     @Test
@@ -135,6 +173,38 @@ public class CurrencyControllerIT {
         Assertions.assertThat(response.getBody())
             .extracting(Currency::getName, Currency::getRatioPerSatoshi)
             .containsExactly(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi());
+    }
+
+    @Test
+    @DisplayName("postCurrency returns unauthorized request when user is not admin")
+    void postCurrency_UnauthorizedRequest_WhenUserIsNotAdmin(){
+        headers = authorizationSetting.authenticatedHeaders(
+            "Ziggy", "star@dust", "canYouHearMe", Role.USER
+        );
+        CurrencyRequest currencyRequest = new CurrencyRequest("gold", 1000L, null);
+
+        ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies",
+            HttpMethod.POST,
+            new HttpEntity<>(currencyRequest, headers),
+            Currency.class
+        );
+
+        //Conceptually should be forbidden but springs throw unauthorized message
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("postCurrency returns unauthorized request when there is no header")
+    void postCurrency_UnauthorizedRequest_WhenNoHeader(){
+        CurrencyRequest currencyRequest = new CurrencyRequest("gold", 1000L, null);
+
+        ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies",
+            HttpMethod.POST,
+            new HttpEntity<>(currencyRequest),
+            Currency.class
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
