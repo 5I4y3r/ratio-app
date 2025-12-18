@@ -32,7 +32,9 @@ import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
+import com.project.ratio_app.requests.UserRoleUpdateRequest;
 import com.project.ratio_app.responses.UserResponse;
+import com.project.ratio_app.user.Role;
 import com.project.ratio_app.util.UserCreator;
 
 @ExtendWith(SpringExtension.class)
@@ -183,7 +185,7 @@ public class UserServiceTest {
             );
         });
 
-        UserResponse userResponse = userService.postUser(req);
+        UserResponse userResponse = userService.postUser(req, Role.USER);
         Assertions.assertThat(userResponse.getId()).isNotNull();
         Assertions.assertThat(userResponse)
             .extracting(UserResponse::getUsername, UserResponse::getEmail)
@@ -200,7 +202,7 @@ public class UserServiceTest {
 
         when(userRepositoryMock.existsByUsername(req.getUsername())).thenReturn(true);
      
-        Assertions.assertThatThrownBy(() -> userService.postUser(req))
+        Assertions.assertThatThrownBy(() -> userService.postUser(req, Role.USER))
             .isInstanceOf(ResourceAlreadyExistsException.class)
             .hasMessage("This username is already registered");
 
@@ -216,7 +218,7 @@ public class UserServiceTest {
         when(userRepositoryMock.existsByUsername(req.getUsername())).thenReturn(false);
         when(userRepositoryMock.existsByEmail(req.getEmail())).thenReturn(true);
      
-        Assertions.assertThatThrownBy(() -> userService.postUser(req))
+        Assertions.assertThatThrownBy(() -> userService.postUser(req, Role.USER))
             .isInstanceOf(ResourceAlreadyExistsException.class)
             .hasMessage("This email is already registered");
         
@@ -391,4 +393,25 @@ public class UserServiceTest {
             .hasMessage("Invalid credentials");
     }
 
+
+    @Test
+    @DisplayName("updateUserRoleById returns user response when successful")
+    void updateUserRoleById_ReturnsUserResponse_WhenSuccessful() {
+        Long id = 55L;
+        User savedUser = UserCreator.createValidUser(id, "Starbuck", "starb@pequod", "password");
+        UserResponse expectedResponse = new UserResponse(id, "Starbuck", "starb@pequod");
+
+        when(userRepositoryMock.findById(id)).thenReturn(
+            Optional.of(savedUser)
+        );
+        when(userRepositoryMock.save(savedUser))
+            .thenReturn(savedUser);
+        when(userMapperMock.toResponse(savedUser)).thenReturn(
+            expectedResponse
+        );
+        
+        UserResponse response = userService.updateUserRoleById(id, Role.ADMIN);
+        Assertions.assertThat(response.getId()).isEqualTo(savedUser.getId());
+        Assertions.assertThat(savedUser.getRole()).isEqualTo(Role.ADMIN);
+    }
 }

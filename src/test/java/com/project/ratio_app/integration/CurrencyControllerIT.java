@@ -20,11 +20,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.project.ratio_app.model.Currency;
-import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.CurrencyRepository;
 import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.CurrencyRequest;
-import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.user.Role;
 import com.project.ratio_app.util.CurrencyCreator;
@@ -98,7 +96,6 @@ public class CurrencyControllerIT {
             "Ziggy", "star@dust", "canYouHearMe", Role.USER
         );
 
-        System.out.println(headers.toString());
         ResponseEntity<PageResponse <Currency>> response = testRestTemplate.exchange("/currencies",
             HttpMethod.GET,
             new HttpEntity<>(headers),
@@ -173,6 +170,22 @@ public class CurrencyControllerIT {
         Assertions.assertThat(response.getBody())
             .extracting(Currency::getName, Currency::getRatioPerSatoshi)
             .containsExactly(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi());
+    }
+
+    @Test
+    @DisplayName("postCurrency returns bad request when ratio is null")
+    void postCurrency_ReturnsBadRequest_WhenRatioIsNull(){
+        CurrencyRequest currencyRequest= new CurrencyRequest("gold", null, null);
+
+        ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/currencies",
+            HttpMethod.POST,
+            new HttpEntity<>(currencyRequest, headers),
+            new ParameterizedTypeReference<>() {}
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        Assertions.assertThat(response.getBody())
+            .containsKey("error");
     }
 
     @Test

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
+import com.project.ratio_app.requests.UserRoleUpdateRequest;
 import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.services.UserService;
 import com.project.ratio_app.user.Role;
@@ -20,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -58,13 +60,13 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponse> postUser(@Valid @RequestBody UserPostRequest userRequest){
-        UserResponse userResponse = userService.postUser(userRequest);
+        UserResponse userResponse = userService.postUser(userRequest, Role.USER);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 
     @PostMapping("/admin")
     public ResponseEntity<UserResponse> postAdmin(@Valid @RequestBody UserPostRequest userRequest){
-        UserResponse userResponse = userService.postAdmin(userRequest);
+        UserResponse userResponse = userService.postUser(userRequest, Role.ADMIN);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 
@@ -79,6 +81,13 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN') or @userSecurity.isSelf(#id, authentication)")
     public ResponseEntity<UserResponse> updateUserById(@PathVariable Long id, @Valid @RequestBody UserPutRequest userRequest){
         UserResponse userResponse = userService.updateUserById(id, userRequest);
+        return ResponseEntity.status(HttpStatus.OK).body(userResponse);
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<UserResponse> updateRoleById(@PathVariable Long id, @Valid @RequestBody UserRoleUpdateRequest roleRequest){
+        UserResponse userResponse = userService.updateUserRoleById(id, roleRequest.getRole());
         return ResponseEntity.status(HttpStatus.OK).body(userResponse);
     }
 }

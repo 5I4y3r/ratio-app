@@ -32,7 +32,7 @@ public class AuthController {
 
     @PostMapping
     public ResponseEntity<UserResponse> postUser(@Valid @RequestBody UserPostRequest userRequest){
-        UserResponse userResponse = userService.postUser(userRequest);
+        UserResponse userResponse = userService.postUser(userRequest, Role.USER);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 

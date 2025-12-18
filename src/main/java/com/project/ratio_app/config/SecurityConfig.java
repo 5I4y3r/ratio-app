@@ -47,10 +47,10 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/users/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/users/**").hasRole("ADMIN")
+
                 
-                .requestMatchers(HttpMethod.GET, "/users/**").authenticated()
-                .requestMatchers(HttpMethod.PUT, "/users/**").authenticated()
-                .requestMatchers(HttpMethod.DELETE, "/users/**").authenticated()
+                .requestMatchers( "/users/**").authenticated()
 
                 .anyRequest().authenticated())
             .exceptionHandling(ex -> ex

@@ -59,23 +59,12 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse postUser(UserPostRequest userRequest){
+    public UserResponse postUser(UserPostRequest userRequest, Role role){
         validateUserForRegistration(userRequest);
         
         User user = userMapper.toEntity(userRequest);
         user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
-        user.setRole(Role.USER);
-        User savedUser = userRepository.save(user);
-        return userMapper.toResponse(savedUser);
-    }
-
-    @Transactional
-    public UserResponse postAdmin(UserPostRequest userRequest){
-        validateUserForRegistration(userRequest);
-        
-        User user = userMapper.toEntity(userRequest);
-        user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
-        user.setRole(Role.ADMIN);
+        user.setRole(role);
         User savedUser = userRepository.save(user);
         return userMapper.toResponse(savedUser);
     }
@@ -124,6 +113,18 @@ public class UserService {
         if (userRequest.getPassword() != null && !userRequest.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(userRequest.getPassword()));
         }
+
+        User updatedUser = userRepository.save(user);
+        return userMapper.toResponse(updatedUser);
+    }
+
+    @Transactional
+    public  UserResponse updateUserRoleById(Long id, Role role){
+        User user = userRepository.findById(id)
+        .orElseThrow(() ->
+            new ResourceNotFoundException("User with ID " + id + " not found")
+        );
+        user.setRole(role);
 
         User updatedUser = userRepository.save(user);
         return userMapper.toResponse(updatedUser);

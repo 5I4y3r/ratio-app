@@ -26,6 +26,7 @@ import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
 import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.services.UserService;
+import com.project.ratio_app.user.Role;
 
 @ExtendWith(MockitoExtension.class)
 public class UserControllerTest {
@@ -102,11 +103,29 @@ public class UserControllerTest {
         UserPostRequest userRequest = new UserPostRequest("kurapika", "kurta@hunter", "password");
         
 
-        when(userServiceMock.postUser(any(UserPostRequest.class))).thenReturn(
+        when(userServiceMock.postUser(any(UserPostRequest.class), any(Role.class))).thenReturn(
             new UserResponse(44L, userRequest.getUsername(), userRequest.getEmail())
         );
 
         ResponseEntity<UserResponse> response = userController.postUser(userRequest);
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Assertions.assertThat(response.getBody())
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
+            .containsExactly(userRequest.getUsername(), userRequest.getEmail(), 44L);
+    }
+
+    @Test
+    @DisplayName("postUser returns user response when successful")
+    void postUAdmin_ReturnsUser_WhenSuccessful(){
+        UserPostRequest userRequest = new UserPostRequest("kurapika", "kurta@hunter", "password");
+        
+
+        when(userServiceMock.postUser(any(UserPostRequest.class), any(Role.class))).thenReturn(
+            new UserResponse(44L, userRequest.getUsername(), userRequest.getEmail())
+        );
+
+        ResponseEntity<UserResponse> response = userController.postAdmin(userRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Assertions.assertThat(response.getBody())

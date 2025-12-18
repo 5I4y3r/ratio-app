@@ -106,6 +106,26 @@ class CurrencyServiceTest {
     }
 
     @Test
+    @DisplayName("postCurrency throws exception when ratio is null")
+    void postCurrency_ThrowsException_RatioNull() {
+        CurrencyRequest request = new CurrencyRequest("BTC", null, "grams per satoshi");
+
+        Assertions.assertThatThrownBy(() -> currencyService.postCurrency(request))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Ratio cannot be null");
+    }
+
+    @Test
+    @DisplayName("postCurrency throws exception when ratio is not above zero")
+    void postCurrency_ThrowsException_RatioIsNotAbove0() {
+        CurrencyRequest request = new CurrencyRequest("BTC", 0L, "grams per satoshi");
+
+        Assertions.assertThatThrownBy(() -> currencyService.postCurrency(request))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Ratio must be above 0");
+    }
+
+    @Test
     @DisplayName("deleteCurrencyById does nothing when id exists")
     void deleteCurrencyById_DoesNothing_WhenExists() {
         when(currencyRepository.existsById(1L)).thenReturn(true);

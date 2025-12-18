@@ -23,6 +23,7 @@ import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
+import com.project.ratio_app.requests.UserRoleUpdateRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.user.Role;
@@ -302,11 +303,37 @@ public class UserControllerIT{
     }
 
     @Test
-    @DisplayName("updateUserById returns user when request is of the same user")
-    void updateUserById_ReturnsUser_WhenRequestIsFromUserWithSameId(){
+    @DisplayName("updateUserById returns user when request is from a logged user")
+    void updateUserById_ReturnsUser_WhenRequestIsFromLoggedUser(){
+        String password = "pequodRachel";
+        User loggedUser = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", passwordEncoder.encode(password)));
+        String token = authorizationSetting.login(loggedUser.getUsername(), password);
+        headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+
+        UserPutRequest userRequest = new UserPutRequest("Ishmael", "call@pequod", null);
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest, headers);
+
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.PUT,
+            requestEntity,
+            UserResponse.class,
+            loggedUser.getId()
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+                Assertions.assertThat(response.getBody())
+            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
+            .containsExactly(userRequest.getUsername(), userRequest.getEmail(), loggedUser.getId());
+    }
+
+    @Test
+    @DisplayName("updateUserById returns unauthorized response when request is not a self modification")
+    void updateUserById_ReturnsUnauthorized_WhenRequestIsForUserNotLogged(){
         String password = "pequodRachel";
         User user = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", passwordEncoder.encode(password)));
-        String token = authorizationSetting.login(user.getUsername(), password);
+        User loggedUser = userRepository.save(UserCreator.createUser("ahab", "captain@pequod", passwordEncoder.encode(password)));
+        String token = authorizationSetting.login(loggedUser.getUsername(), password);
         headers = new HttpHeaders();
         headers.setBearerAuth(token);
 
@@ -320,10 +347,125 @@ public class UserControllerIT{
             user.getId()
         );
 
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-                Assertions.assertThat(response.getBody())
-            .extracting(UserResponse::getUsername, UserResponse::getEmail, UserResponse::getId)
-            .containsExactly(userRequest.getUsername(), userRequest.getEmail(), user.getId());
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
+    @Test
+    @DisplayName("updateUserById returns unauthorized response when no authorization is sent")
+    void updateUserById_ReturnsUnauthorized_WhenNoAuthorizationSent(){
+        String password = "pequodRachel";
+        User user = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", passwordEncoder.encode(password)));
+        UserPutRequest userRequest = new UserPutRequest("Ishmael", "call@pequod", null);
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest);
+
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.PUT,
+            requestEntity,
+            UserResponse.class,
+            user.getId()
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    @Test
+    @DisplayName("deleteUserById returns no content response when request is from logged user")
+    void deleteUserById_ReturnsNoContent_WhenRequestIsFromLoggedUser(){
+        String password = "kingPost";
+        User loggedUser = userRepository.save(UserCreator.createUser("flask", "kPost@pequod", passwordEncoder.encode(password)));
+        String token = authorizationSetting.login(loggedUser.getUsername(), password);
+        Assertions.assertThat(token).startsWith("ey");
+        headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        HttpEntity<?> entity = new HttpEntity<>(headers);
+
+        ResponseEntity<Void> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.DELETE,
+            entity,
+            Void.class,
+            loggedUser.getId()
+        );
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        Assertions.assertThat(userRepository.existsById(loggedUser.getId())).isFalse();
+    }
+
+    @Test
+    @DisplayName("deleteUserById returns unauthorized response when request is not from logged user")
+    void deleteUserById_ReturnsUnauthorized_WhenRequestIsNotFromLoggedUser(){
+        String password = "kingPost";
+        User user = userRepository.save(UserCreator.createUser("daggo", "ebony@pequod", passwordEncoder.encode(password)));
+        User loggedUser = userRepository.save(UserCreator.createUser("flask", "kPost@pequod", passwordEncoder.encode(password)));
+        String token = authorizationSetting.login(loggedUser.getUsername(), password);
+        Assertions.assertThat(token).startsWith("ey");
+        headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        HttpEntity<?> entity = new HttpEntity<>(headers);
+
+        ResponseEntity<Void> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.DELETE,
+            entity,
+            Void.class,
+            user.getId()
+        );
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(userRepository.existsById(user.getId())).isTrue();
+    }
+
+    @Test
+    @DisplayName("deleteUserById returns unauthorized response when request has no authorization")
+    void deleteUserById_ReturnsUnauthorized_WhenRequestHasNoAuthorization(){
+        String password = "kingPost";
+        User user = userRepository.save(UserCreator.createUser("daggo", "ebony@pequod", passwordEncoder.encode(password)));
+
+        ResponseEntity<Void> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.DELETE,
+            null,
+            Void.class,
+            user.getId()
+        );
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(userRepository.existsById(user.getId())).isTrue();
+    }
+
+    @Test
+    @DisplayName("updateRoleById returns user response status when successful")
+    void updateRoleById_ReturnsUser_WhenSuccessful() {
+        User user = userRepository.save(UserCreator.createUser("tashtego", "queqeeg@pequod", "password"));
+        UserRoleUpdateRequest roleRequest = new UserRoleUpdateRequest(Role.ADMIN);
+        HttpEntity<?> requestEntity = new HttpEntity<>(roleRequest, headers);
+
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.PATCH,
+            requestEntity,
+            UserResponse.class,
+            user.getId()
+        );
+
+        User updatedUser = userRepository.findById(user.getId()).orElseThrow();
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        Assertions.assertThat(response.getBody().getId()).isEqualTo(user.getId());
+        Assertions.assertThat(updatedUser.getRole()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    @DisplayName("updateRoleById returns unauthorized response when user is not admin")
+    void updateRoleById_ReturnsUser_WhenUserIsNotAdmin() {
+        String password = "password";
+        User loggedUser = userRepository.save(UserCreator.createUser("tashtego", "tashtego@pequod", passwordEncoder.encode(password)));
+        UserRoleUpdateRequest roleRequest = new UserRoleUpdateRequest(Role.ADMIN);
+        String token = authorizationSetting.login(loggedUser.getUsername(), password);
+        Assertions.assertThat(token).startsWith("ey");
+        headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        HttpEntity<?> requestEntity = new HttpEntity<>(roleRequest, headers);
+
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/users/{id}",
+            HttpMethod.PATCH,
+            requestEntity,
+            UserResponse.class,
+            loggedUser.getId()
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
 }

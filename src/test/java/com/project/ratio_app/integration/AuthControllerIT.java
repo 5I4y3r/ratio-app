@@ -12,16 +12,16 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserLoginRequest;
+import com.project.ratio_app.requests.UserPostRequest;
+import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.util.UserCreator;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -92,5 +92,25 @@ public class AuthControllerIT {
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         Assertions.assertThat(response.getBody().get("error")).isEqualTo("Invalid credentials");
 
+    }
+
+    @Test
+    @DisplayName("postUser returns user response when successful")
+    void postUser_ReturnsUser_WhenSuccessful(){     
+        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
+        HttpEntity<?> requestEntity = new HttpEntity<>(userRequest);
+        
+        ResponseEntity<UserResponse> response = testRestTemplate.exchange("/auth",
+            HttpMethod.POST,
+            requestEntity,
+            UserResponse.class
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Assertions.assertThat(response.getBody().getId()).isNotNull();
+        Assertions.assertThat(response.getBody())
+            .extracting(UserResponse::getUsername, UserResponse::getEmail)
+            .containsExactly(userRequest.getUsername(), userRequest.getEmail());
+            
     }
 }
