@@ -8,8 +8,8 @@ import jakarta.validation.constraints.NotBlank;
 
 @Validated
 @Component
-@ConfigurationProperties(prefix = "rates.exchange")
-public class ExchangeRateProperties {
+@ConfigurationProperties(prefix = "rates.fx")
+public class FxRateProperties {
     @NotBlank
     private String url;
 

@@ -2,28 +2,38 @@ package com.project.ratio_app.services;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.project.ratio_app.client.BtcRateClient;
-import com.project.ratio_app.client.ExchangeRateClient;
+import com.project.ratio_app.client.FxRateClient;
 import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.repository.CurrencyRepository;
+import com.project.ratio_app.responses.FxResponse;
 
 import jakarta.transaction.Transactional;
 
 @Service
 public class PriceUpdateService {
     private final BtcRateClient btcRateClient;
-    private final ExchangeRateClient exchangeRateClient;
+    private final FxRateClient fxRateClient;
     private final CurrencyRepository currencyRepository;
+    private final List<String> codeCurrencies;
+    private static final Logger log = LoggerFactory.getLogger(PriceUpdateService.class);
 
-    public PriceUpdateService(BtcRateClient btcRateClient, ExchangeRateClient exchageRateClient, CurrencyRepository currencyRepository) {
+    public PriceUpdateService(BtcRateClient btcRateClient, FxRateClient exchageRateClient, CurrencyRepository currencyRepository,
+        @Value("${price.tracked-currencies}") List<String> codeCurrencies
+    ) {
         this.btcRateClient = btcRateClient;
-        this.exchangeRateClient = exchageRateClient;
+        this.fxRateClient = exchageRateClient;
         this.currencyRepository = currencyRepository;
+        this.codeCurrencies = codeCurrencies;
     }
 
 
@@ -31,14 +41,15 @@ public class PriceUpdateService {
     @Transactional
     public void updateBtcPrice(){
         BigDecimal btcUsdPrice = btcRateClient.getBtcUsdPrice();
-        System.out.println("Fetched BTC/USD price: " + btcUsdPrice);
+        log.info("Fetched BTC/USD price: " + btcUsdPrice);
 
         if (btcUsdPrice == null || btcUsdPrice.signum() <= 0) {
-            throw new IllegalStateException("Invalid BTC/USD price fetched");
+            log.warn("Missing or invalid BTC price");
+            return;
         }
 
-        Currency btc = currencyRepository.findByName("btc")
-            .orElseThrow(() -> new ResourceNotFoundException("Currency named 'btc' not found"));
+        Currency btc = currencyRepository.findByNameIgnoreCase("btc")
+            .orElseThrow(() -> new ResourceNotFoundException("Currency 'btc' not found"));
 
         long scaled = btcUsdPrice
             .multiply(BigDecimal.valueOf(100))
@@ -61,8 +72,28 @@ public class PriceUpdateService {
 
     @Scheduled(fixedDelayString = "${price.update.delay-1h}")
     @Transactional
-    public void updateRealPrice(){
-        exchangeRateClient.getExchangeRate();
+    public void updateFxPrices(){
+        FxResponse fxResponse = fxRateClient.getFxRate();
+        log.info("Fetched FX rates: " + fxResponse);
+
+        for (String code : codeCurrencies){
+            BigDecimal rate = fxResponse.rates().get(code);
+
+            if (rate == null || rate.signum() <= 0){
+                log.warn("Missing or invalid exchange rate for {}", code);
+                continue;
+            }
+
+            Currency currency = currencyRepository.findByNameIgnoreCase(code)
+            .orElseThrow(() -> new ResourceNotFoundException("Currency '" + code + "' not found"));
+
+            long scaled = rate
+                .multiply(BigDecimal.valueOf(100))
+                .setScale(0, RoundingMode.HALF_UP)
+                .longValue();
+            
+            currency.setRatio(scaled);
+        }
     }
 
 }

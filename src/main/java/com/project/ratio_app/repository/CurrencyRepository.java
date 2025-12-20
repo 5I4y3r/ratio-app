@@ -10,5 +10,5 @@ import com.project.ratio_app.model.Currency;
 @Repository
 public interface CurrencyRepository extends JpaRepository<Currency, Long>{
     boolean existsByName(String name);
-    Optional<Currency> findByName(String name);
+    Optional<Currency> findByNameIgnoreCase(String name);
 }
