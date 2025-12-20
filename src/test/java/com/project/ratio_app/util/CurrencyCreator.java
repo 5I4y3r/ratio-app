@@ -5,34 +5,34 @@ import java.time.LocalDateTime;
 import com.project.ratio_app.model.Currency;
 
 public class CurrencyCreator {
-    public static Currency createCurrency(String name, Long ratioPerSatoshi){
+    public static Currency createCurrency(String name, Long ratio){
         return Currency.builder()
             .name(name)
-            .ratioPerSatoshi(ratioPerSatoshi)
+            .ratio(ratio)
             .build();
     }
 
-    public static Currency createCurrency(String name, Long ratioPerSatoshi, String description){
+    public static Currency createCurrency(String name, Long ratio, String description){
         return Currency.builder()
             .name(name)
-            .ratioPerSatoshi(ratioPerSatoshi)
+            .ratio(ratio)
             .description(description)
             .build();
     }
 
-    public static Currency createValidCurrency(String name, Long ratioPerSatoshi, Long id){
+    public static Currency createValidCurrency(String name, Long ratio, Long id){
         return Currency.builder()
             .name(name)
-            .ratioPerSatoshi(ratioPerSatoshi)
+            .ratio(ratio)
             .id(id)
             .lastUpdated(LocalDateTime.now())
             .build();
     }
 
-    public static Currency createValidCurrency(String name, Long ratioPerSatoshi, Long id, String description){
+    public static Currency createValidCurrency(String name, Long ratio, Long id, String description){
         return Currency.builder()
             .name(name)
-            .ratioPerSatoshi(ratioPerSatoshi)
+            .ratio(ratio)
             .id(id)
             .lastUpdated(LocalDateTime.now())
             .description(description)

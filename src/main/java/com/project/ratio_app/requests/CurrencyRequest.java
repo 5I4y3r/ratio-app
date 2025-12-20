@@ -20,7 +20,7 @@ public class CurrencyRequest {
 
     @NotNull(message = "Ratio is required")
     @Positive(message = "Ratio should be above 0")
-    private Long ratioPerSatoshi;
+    private Long ratio;
 
     private String description;
 
@@ -32,12 +32,12 @@ public class CurrencyRequest {
         this.name = name;
     }
 
-    public Long getRatioPerSatoshi() {
-        return ratioPerSatoshi;
+    public Long getRatio() {
+        return ratio;
     }
 
-    public void setRatioPerSatoshi(Long ratioPerSatoshi) {
-        this.ratioPerSatoshi = ratioPerSatoshi;
+    public void setRatio(Long ratio) {
+        this.ratio = ratio;
     }
 
     public String getDescription() {

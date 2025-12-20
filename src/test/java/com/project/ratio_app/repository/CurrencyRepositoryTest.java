@@ -37,7 +37,7 @@ public class CurrencyRepositoryTest {
         Currency savedCurrency = currencyRepository.save(currency);
 
         savedCurrency.setName("bitcoach");
-        savedCurrency.setRatioPerSatoshi(1L);
+        savedCurrency.setRatio(1L);
 
         Currency updatedCurrency = currencyRepository.save(savedCurrency);
         
@@ -46,7 +46,7 @@ public class CurrencyRepositoryTest {
         Assertions.assertThat(updatedCurrency.getId()).isNotNull();
         Assertions.assertThat(updatedCurrency.getId()).isEqualTo(savedCurrency.getId());
         Assertions.assertThat(updatedCurrency.getName()).isEqualTo((savedCurrency.getName()));
-        Assertions.assertThat(updatedCurrency.getRatioPerSatoshi()).isEqualTo((savedCurrency.getRatioPerSatoshi()));
+        Assertions.assertThat(updatedCurrency.getRatio()).isEqualTo((savedCurrency.getRatio()));
     }
 
     @Test

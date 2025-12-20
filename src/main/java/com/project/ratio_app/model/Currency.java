@@ -30,8 +30,8 @@ public class Currency {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @Column(nullable = false, name = "ratio_per_satoshi")
-    private Long ratioPerSatoshi;
+    @Column(nullable = false, name = "ratio")
+    private Long ratio;
 
     @UpdateTimestamp
     @Column(nullable = false)

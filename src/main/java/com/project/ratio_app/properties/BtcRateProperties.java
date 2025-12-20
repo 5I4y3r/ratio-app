@@ -1,0 +1,23 @@
+package com.project.ratio_app.properties;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.constraints.NotBlank;
+
+@Validated
+@Component
+@ConfigurationProperties(prefix = "rates.btc")
+public class BtcRateProperties {
+    @NotBlank
+    private String url;
+
+    public String getUrl() {
+        return url;
+    }
+    public void setUrl(String url) {
+        this.url = url;
+    }
+}
+

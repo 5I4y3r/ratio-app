@@ -136,7 +136,7 @@ public class CurrencyControllerIT {
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatioPerSatoshi)
+            .extracting(Currency::getName, Currency::getRatio)
             .containsExactly("gold", 111L);
     }
 
@@ -168,8 +168,8 @@ public class CurrencyControllerIT {
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatioPerSatoshi)
-            .containsExactly(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi());
+            .extracting(Currency::getName, Currency::getRatio)
+            .containsExactly(currencyRequest.getName(), currencyRequest.getRatio());
     }
 
     @Test
@@ -260,8 +260,8 @@ public class CurrencyControllerIT {
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatioPerSatoshi)
-            .containsExactly(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi());
+            .extracting(Currency::getName, Currency::getRatio)
+            .containsExactly(currencyRequest.getName(), currencyRequest.getRatio());
     }
 
     @Test

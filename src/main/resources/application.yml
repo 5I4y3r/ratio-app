@@ -9,7 +9,12 @@ spring:
             maximum-pool-size: 10
             connection-timeout: 60000 # Increase for Docker startup
 
+    sql:
+        init:
+            mode: always
+
     jpa:
+        defer-datasource-initialization: true
         hibernate:
             ddl-auto: update # Consider 'validate' or 'none' for production
         properties:
@@ -31,3 +36,16 @@ spring.config.import: optional:file:.env[.properties]
 
 jwt:
     secret: this-is-a-very-long-secret-key-at-least-32-bytes
+
+price.update:
+    delay-30s.: PT30S
+    delay-1h.: PT1H
+
+rates:
+    btc:
+        url: https://blockchain.info/ticker
+    gold:
+        url: https://www.goldapi.io/api/XAU/USD
+    exchange:
+        url: https://openexchangerates.org/api/latest.json
+        token: 1bdd63f3cf70488aae51bf19c0b25db3

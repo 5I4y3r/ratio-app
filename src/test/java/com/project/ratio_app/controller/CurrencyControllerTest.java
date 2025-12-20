@@ -71,7 +71,7 @@ public class CurrencyControllerTest {
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatioPerSatoshi, Currency::getId)
+            .extracting(Currency::getName, Currency::getRatio, Currency::getId)
             .containsExactly("gold", 123L, id);
     }
 
@@ -92,18 +92,18 @@ public class CurrencyControllerTest {
     void postCurrency_ReturnsCurrency_WhenSuccessful(){
         CurrencyRequest currencyRequest= new CurrencyRequest();
         currencyRequest.setName("gold");
-        currencyRequest.setRatioPerSatoshi(123L);
+        currencyRequest.setRatio(123L);
 
         when(currencyServiceMock.postCurrency(any(CurrencyRequest.class))).thenReturn(
-            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi(), 404L)
+            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getRatio(), 404L)
         );
 
         ResponseEntity <Currency> response = currencyController.postCurrency(currencyRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatioPerSatoshi)
-            .containsExactly(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi());
+            .extracting(Currency::getName, Currency::getRatio)
+            .containsExactly(currencyRequest.getName(), currencyRequest.getRatio());
     }
 
     @Test
@@ -123,18 +123,18 @@ public class CurrencyControllerTest {
         Long id = 404L;
         CurrencyRequest currencyRequest= new CurrencyRequest();
         currencyRequest.setName("gold");
-        currencyRequest.setRatioPerSatoshi(123L);
+        currencyRequest.setRatio(123L);
 
         when(currencyServiceMock.updateCurrencyById(eq(id), any(CurrencyRequest.class))).thenReturn(
-            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi(), id)
+            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getRatio(), id)
         );
 
         ResponseEntity <Currency> response = currencyController.updateCurrencyById(id, currencyRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatioPerSatoshi, Currency::getId)
-            .containsExactly(currencyRequest.getName(), currencyRequest.getRatioPerSatoshi(), id);
+            .extracting(Currency::getName, Currency::getRatio, Currency::getId)
+            .containsExactly(currencyRequest.getName(), currencyRequest.getRatio(), id);
     }
 
     @Test
@@ -143,7 +143,7 @@ public class CurrencyControllerTest {
         Long id = 404L;
         CurrencyRequest currencyRequest= new CurrencyRequest();
         currencyRequest.setName("gold");
-        currencyRequest.setRatioPerSatoshi(123L);
+        currencyRequest.setRatio(123L);
 
         when(currencyServiceMock.updateCurrencyById(eq(id), any(CurrencyRequest.class))).thenThrow(
             new ResourceNotFoundException("Currency with ID " + id + " not found")

@@ -162,7 +162,7 @@ class CurrencyServiceTest {
         Currency result = currencyService.updateCurrencyById(id, request);
 
         Assertions.assertThat(result.getName()).isEqualTo("ETH");
-        Assertions.assertThat(result.getRatioPerSatoshi()).isEqualTo(2000L);
+        Assertions.assertThat(result.getRatio()).isEqualTo(2000L);
     }
 
     @Test

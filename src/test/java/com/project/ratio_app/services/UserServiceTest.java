@@ -32,7 +32,6 @@ import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserLoginRequest;
 import com.project.ratio_app.requests.UserPostRequest;
 import com.project.ratio_app.requests.UserPutRequest;
-import com.project.ratio_app.requests.UserRoleUpdateRequest;
 import com.project.ratio_app.responses.UserResponse;
 import com.project.ratio_app.user.Role;
 import com.project.ratio_app.util.UserCreator;
