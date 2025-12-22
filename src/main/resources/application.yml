@@ -40,7 +40,8 @@ jwt:
 price:
     update:
         delay-30s.: PT30S
-        delay-1h.: PT1H
+        delay-1h: PT1H
+        delay-12h: PT12H
     tracked-currencies: BRL,EUR,RUB
 
 rates:
@@ -48,6 +49,7 @@ rates:
         url: https://blockchain.info/ticker
     gold:
         url: https://www.goldapi.io/api/XAU/USD
+        token: goldapi-27hzdsmjg80ibo-io
     fx:
         url: https://openexchangerates.org/api/latest.json
         token: 1bdd63f3cf70488aae51bf19c0b25db3

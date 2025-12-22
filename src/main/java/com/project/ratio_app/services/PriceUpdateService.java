@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.project.ratio_app.client.BtcRateClient;
 import com.project.ratio_app.client.FxRateClient;
+import com.project.ratio_app.client.GoldRateClient;
 import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.repository.CurrencyRepository;
@@ -23,15 +24,18 @@ import jakarta.transaction.Transactional;
 public class PriceUpdateService {
     private final BtcRateClient btcRateClient;
     private final FxRateClient fxRateClient;
+    private final GoldRateClient goldRateClient;
     private final CurrencyRepository currencyRepository;
     private final List<String> codeCurrencies;
     private static final Logger log = LoggerFactory.getLogger(PriceUpdateService.class);
 
-    public PriceUpdateService(BtcRateClient btcRateClient, FxRateClient exchageRateClient, CurrencyRepository currencyRepository,
+    public PriceUpdateService(BtcRateClient btcRateClient, FxRateClient exchageRateClient, GoldRateClient goldRateClient,
+        CurrencyRepository currencyRepository,
         @Value("${price.tracked-currencies}") List<String> codeCurrencies
     ) {
         this.btcRateClient = btcRateClient;
         this.fxRateClient = exchageRateClient;
+        this.goldRateClient = goldRateClient;
         this.currencyRepository = currencyRepository;
         this.codeCurrencies = codeCurrencies;
     }
@@ -51,12 +55,7 @@ public class PriceUpdateService {
         Currency btc = currencyRepository.findByNameIgnoreCase("btc")
             .orElseThrow(() -> new ResourceNotFoundException("Currency 'btc' not found"));
 
-        long scaled = btcUsdPrice
-            .multiply(BigDecimal.valueOf(100))
-            .setScale(0, RoundingMode.HALF_UP)
-            .longValue();
-
-        btc.setRatio(scaled);
+        btc.setPrice(btcUsdPrice);
     }
 
     // @Scheduled(fixedDelayString = "${price.update.delay-1h}")
@@ -87,13 +86,26 @@ public class PriceUpdateService {
             Currency currency = currencyRepository.findByNameIgnoreCase(code)
             .orElseThrow(() -> new ResourceNotFoundException("Currency '" + code + "' not found"));
 
-            long scaled = rate
-                .multiply(BigDecimal.valueOf(100))
-                .setScale(0, RoundingMode.HALF_UP)
-                .longValue();
-            
-            currency.setRatio(scaled);
+            currency.setPrice(rate);
         }
+    }
+
+    @Scheduled(fixedDelayString = "${price.update.delay-12h}")
+    @Transactional
+    public void updateGoldPrice(){
+        BigDecimal goldGramPrice = goldRateClient.getGoldUSDPrice();
+        log.info("Fetched gold price: " + goldGramPrice);
+
+        if (goldGramPrice == null || goldGramPrice.signum() <= 0) {
+            log.warn("Missing or invalid gold price");
+            return;
+        }
+
+        Currency gold = currencyRepository.findByNameIgnoreCase("xau")
+            .orElseThrow(() -> new ResourceNotFoundException("Currency 'xau' not found"));
+
+
+        gold.setPrice(goldGramPrice);
     }
 
 }

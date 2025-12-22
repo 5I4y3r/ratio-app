@@ -6,14 +6,20 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.util.UserCreator;
 
 
 @DataJpaTest
+@TestPropertySource(properties = {
+    "spring.sql.init.mode=never"
+})
 @DisplayName("Tests for user repository")
 public class UserRepositoryTest {
     @Autowired

@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
@@ -36,8 +37,8 @@ public class CurrencyControllerTest {
     private CurrencyService currencyServiceMock;
 
     private Page<Currency> buildMockCurrencyPage(){
-        List<Currency> content = List.of(CurrencyCreator.createValidCurrency("gold", 123L, 1L),
-        CurrencyCreator.createValidCurrency("silver", 100L, 2L));
+        List<Currency> content = List.of(CurrencyCreator.createValidCurrency("gold", BigDecimal.valueOf(123), 1L),
+        CurrencyCreator.createValidCurrency("silver", BigDecimal.valueOf(100), 2L));
 
         PageRequest pageable = PageRequest.of(0, 10);
         return new PageImpl<>(content, pageable, content.size());
@@ -64,15 +65,15 @@ public class CurrencyControllerTest {
     void getCurrencyById_ReturnsCurrency_WhenSuccessful(){
         Long id = 44L;
         when(currencyServiceMock.getCurrencyById((eq(id)))).thenReturn(
-            CurrencyCreator.createValidCurrency("gold", 123L, id)
+            CurrencyCreator.createValidCurrency("gold", BigDecimal.valueOf(123), id)
         );
 
         ResponseEntity <Currency> response = currencyController.getCurrencyById(id);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatio, Currency::getId)
-            .containsExactly("gold", 123L, id);
+            .extracting(Currency::getName, Currency::getPrice, Currency::getId)
+            .containsExactly("gold", BigDecimal.valueOf(123), id);
     }
 
     @Test
@@ -92,18 +93,18 @@ public class CurrencyControllerTest {
     void postCurrency_ReturnsCurrency_WhenSuccessful(){
         CurrencyRequest currencyRequest= new CurrencyRequest();
         currencyRequest.setName("gold");
-        currencyRequest.setRatio(123L);
+        currencyRequest.setPrice(BigDecimal.valueOf(123));
 
         when(currencyServiceMock.postCurrency(any(CurrencyRequest.class))).thenReturn(
-            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getRatio(), 404L)
+            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getPrice(), 404L)
         );
 
         ResponseEntity <Currency> response = currencyController.postCurrency(currencyRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatio)
-            .containsExactly(currencyRequest.getName(), currencyRequest.getRatio());
+            .extracting(Currency::getName, Currency::getPrice)
+            .containsExactly(currencyRequest.getName(), currencyRequest.getPrice());
     }
 
     @Test
@@ -123,18 +124,18 @@ public class CurrencyControllerTest {
         Long id = 404L;
         CurrencyRequest currencyRequest= new CurrencyRequest();
         currencyRequest.setName("gold");
-        currencyRequest.setRatio(123L);
+        currencyRequest.setPrice(BigDecimal.valueOf(123));
 
         when(currencyServiceMock.updateCurrencyById(eq(id), any(CurrencyRequest.class))).thenReturn(
-            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getRatio(), id)
+            CurrencyCreator.createValidCurrency(currencyRequest.getName(), currencyRequest.getPrice(), id)
         );
 
         ResponseEntity <Currency> response = currencyController.updateCurrencyById(id, currencyRequest);
 
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody())
-            .extracting(Currency::getName, Currency::getRatio, Currency::getId)
-            .containsExactly(currencyRequest.getName(), currencyRequest.getRatio(), id);
+            .extracting(Currency::getName, Currency::getPrice, Currency::getId)
+            .containsExactly(currencyRequest.getName(), currencyRequest.getPrice(), id);
     }
 
     @Test
@@ -143,7 +144,7 @@ public class CurrencyControllerTest {
         Long id = 404L;
         CurrencyRequest currencyRequest= new CurrencyRequest();
         currencyRequest.setName("gold");
-        currencyRequest.setRatio(123L);
+        currencyRequest.setPrice(BigDecimal.valueOf(20.01));
 
         when(currencyServiceMock.updateCurrencyById(eq(id), any(CurrencyRequest.class))).thenThrow(
             new ResourceNotFoundException("Currency with ID " + id + " not found")

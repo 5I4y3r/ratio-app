@@ -1,6 +1,8 @@
 package com.project.ratio_app.services;
 
 
+import java.math.BigDecimal;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -52,22 +54,22 @@ public class CurrencyService {
     }
 
     public void validateCurrencyForRegistration(CurrencyRequest currencyRequest){
-        validateRatio(currencyRequest.getRatio());
+        validatePrice(currencyRequest.getPrice());
         if (currencyRepository.existsByName(currencyRequest.getName())){
             throw new ResourceAlreadyExistsException("This name is already registered");
         }
     }
 
-    private void validateRatio(Long ratio) {
-        if (ratio == null) {
-            throw new IllegalArgumentException("Ratio cannot be null");
+    private void validatePrice(BigDecimal price) {
+        if (price == null) {
+            throw new IllegalArgumentException("Price cannot be null");
         }
-        if (ratio <= 0) {
-            throw new IllegalArgumentException("Ratio must be above 0");
+        if (price.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Price must be above 0");
         }
-        if (ratio > MAX_RATIO_VALUE) {
+        if (price.compareTo(BigDecimal.valueOf(MAX_RATIO_VALUE)) > 0) {
             throw new IllegalArgumentException(
-                "Ratio exceeds maximum allowed value: " + MAX_RATIO_VALUE);
+                "Price exceeds maximum allowed value: " + MAX_RATIO_VALUE);
         }
     }
 
@@ -82,7 +84,7 @@ public class CurrencyService {
     }
 
     public void validateCurrencyForUpdate(CurrencyRequest request, Currency currentCurrency) {
-        validateRatio(request.getRatio());
+        validatePrice(request.getPrice());
         if (!request.getName().equals(currentCurrency.getName())) {
             if (currencyRepository.existsByName(request.getName())) {
                 throw new ResourceAlreadyExistsException("Name already taken");

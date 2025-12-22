@@ -17,6 +17,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.TestPropertySource;
 
 import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.UserLoginRequest;
@@ -26,6 +27,9 @@ import com.project.ratio_app.util.UserCreator;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase
+@TestPropertySource(properties = {
+    "spring.sql.init.mode=never"
+})
 public class AuthControllerIT {
 
     @Autowired

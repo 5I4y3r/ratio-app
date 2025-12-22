@@ -1,5 +1,6 @@
 package com.project.ratio_app.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import org.hibernate.annotations.UpdateTimestamp;
@@ -30,8 +31,8 @@ public class Currency {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @Column(nullable = false, name = "ratio")
-    private Long ratio;
+    @Column(nullable = false, name = "price", precision = 38, scale = 18)
+    private BigDecimal price;
 
     @UpdateTimestamp
     @Column(nullable = false)

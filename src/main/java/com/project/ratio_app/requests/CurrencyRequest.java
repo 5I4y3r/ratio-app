@@ -2,6 +2,9 @@ package com.project.ratio_app.requests;
 
 
 
+import java.math.BigDecimal;
+
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -18,9 +21,10 @@ public class CurrencyRequest {
     @Pattern(regexp = "^[a-zA-Z0-9._-]+$", message = "Name can only contain letters, numbers, dots, dashes, and underscores")
     private String name;
 
-    @NotNull(message = "Ratio is required")
-    @Positive(message = "Ratio should be above 0")
-    private Long ratio;
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price should be above 0")
+    @Digits(integer = 20, fraction = 18, message = "Invalid price precision")
+    private BigDecimal price;
 
     private String description;
 
@@ -32,12 +36,12 @@ public class CurrencyRequest {
         this.name = name;
     }
 
-    public Long getRatio() {
-        return ratio;
+    public BigDecimal getPrice() {
+        return price;
     }
 
-    public void setRatio(Long ratio) {
-        this.ratio = ratio;
+    public void setPrice(BigDecimal price) {
+        this.price = price;
     }
 
     public String getDescription() {
@@ -48,5 +52,4 @@ public class CurrencyRequest {
         this.description = description;
     }
 
-    
 }

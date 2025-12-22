@@ -18,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.UserRepository;
@@ -34,6 +35,9 @@ import com.project.ratio_app.util.UserCreator;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestDatabase
 @ActiveProfiles("test")
+@TestPropertySource(properties = {
+    "spring.sql.init.mode=never"
+})
 public class UserControllerIT{
     @Autowired
     private TestRestTemplate testRestTemplate;
