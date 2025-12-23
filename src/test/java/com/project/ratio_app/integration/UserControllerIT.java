@@ -272,8 +272,8 @@ public class UserControllerIT{
     }
 
     @Test
-    @DisplayName("getUsers returns unauthorized page when user is not admin")
-    void getUsers_ReturnsUserPageWithList_WhenUserIsNotAdmin(){
+    @DisplayName("getUsers returns forbidden response when user is not admin")
+    void getUsers_ReturnsForbidden_WhenUserIsNotAdmin(){
         headers = authorizationSetting.authenticatedHeaders(
             "Spiders", "from@mars", "canYouHearMe", Role.USER
         );
@@ -285,12 +285,12 @@ public class UserControllerIT{
             new ParameterizedTypeReference<PageResponse<UserResponse>>() {}
         );
 
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test
-    @DisplayName("postUser returns unauthorized response when user is not admin")
-    void postUser_ReturnsUnauthorized_WhenUserIsNotAdmin(){
+    @DisplayName("postUser returns forbidden response when user is not admin")
+    void postUser_ReturnsForbidden_WhenUserIsNotAdmin(){
         UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
         headers = authorizationSetting.authenticatedHeaders(
             "Spiders", "from@mars", "canYouHearMe", Role.USER
@@ -303,7 +303,7 @@ public class UserControllerIT{
             new ParameterizedTypeReference<Map<String, Object>>() {}
         );
 
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);     
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);     
     }
 
     @Test
@@ -332,8 +332,8 @@ public class UserControllerIT{
     }
 
     @Test
-    @DisplayName("updateUserById returns unauthorized response when request is not a self modification")
-    void updateUserById_ReturnsUnauthorized_WhenRequestIsForUserNotLogged(){
+    @DisplayName("updateUserById returns forbidden response when request is not a self modification")
+    void updateUserById_ReturnsForbidden_WhenRequestIsForUserNotLogged(){
         String password = "pequodRachel";
         User user = userRepository.save(UserCreator.createUser("ishmael", "wanderer@pequod", passwordEncoder.encode(password)));
         User loggedUser = userRepository.save(UserCreator.createUser("ahab", "captain@pequod", passwordEncoder.encode(password)));
@@ -351,7 +351,7 @@ public class UserControllerIT{
             user.getId()
         );
 
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test
@@ -394,8 +394,8 @@ public class UserControllerIT{
     }
 
     @Test
-    @DisplayName("deleteUserById returns unauthorized response when request is not from logged user")
-    void deleteUserById_ReturnsUnauthorized_WhenRequestIsNotFromLoggedUser(){
+    @DisplayName("deleteUserById returns forbidden response when request is not from logged user")
+    void deleteUserById_ReturnsForbidden_WhenRequestIsNotFromLoggedUser(){
         String password = "kingPost";
         User user = userRepository.save(UserCreator.createUser("daggo", "ebony@pequod", passwordEncoder.encode(password)));
         User loggedUser = userRepository.save(UserCreator.createUser("flask", "kPost@pequod", passwordEncoder.encode(password)));
@@ -411,7 +411,7 @@ public class UserControllerIT{
             Void.class,
             user.getId()
         );
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         Assertions.assertThat(userRepository.existsById(user.getId())).isTrue();
     }
 
@@ -452,8 +452,8 @@ public class UserControllerIT{
     }
 
     @Test
-    @DisplayName("updateRoleById returns unauthorized response when user is not admin")
-    void updateRoleById_ReturnsUser_WhenUserIsNotAdmin() {
+    @DisplayName("updateRoleById returns forbidden response when user is not admin")
+    void updateRoleById_ReturnsForbidden_WhenUserIsNotAdmin() {
         String password = "password";
         User loggedUser = userRepository.save(UserCreator.createUser("tashtego", "tashtego@pequod", passwordEncoder.encode(password)));
         UserRoleUpdateRequest roleRequest = new UserRoleUpdateRequest(Role.ADMIN);
@@ -470,6 +470,6 @@ public class UserControllerIT{
             loggedUser.getId()
         );
 
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 }

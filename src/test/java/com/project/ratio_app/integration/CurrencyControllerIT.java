@@ -194,8 +194,8 @@ public class CurrencyControllerIT {
     }
 
     @Test
-    @DisplayName("postCurrency returns unauthorized request when user is not admin")
-    void postCurrency_UnauthorizedRequest_WhenUserIsNotAdmin(){
+    @DisplayName("postCurrency returns forbidden response when user is not admin")
+    void postCurrency_ForbiddenResponse_WhenUserIsNotAdmin(){
         headers = authorizationSetting.authenticatedHeaders(
             "Ziggy", "star@dust", "canYouHearMe", Role.USER
         );
@@ -207,8 +207,7 @@ public class CurrencyControllerIT {
             Currency.class
         );
 
-        //Conceptually should be forbidden but springs throw unauthorized message
-        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
     @Test
