@@ -39,6 +39,7 @@ public class UserController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page <UserResponse>> getUsers(Pageable pageable) {
         Page<UserResponse> users = userService.getUsers(pageable);
         return ResponseEntity.ok(users);

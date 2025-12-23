@@ -49,9 +49,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/users/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/users/**").hasRole("ADMIN")
 
-                
                 .requestMatchers( "/users/**").authenticated()
 
+                .requestMatchers("/ratio-checkers/**").authenticated()
                 .anyRequest().authenticated())
             .exceptionHandling(ex -> ex
             .authenticationEntryPoint(
