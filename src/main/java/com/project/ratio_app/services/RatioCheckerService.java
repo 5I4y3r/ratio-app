@@ -12,6 +12,7 @@ import com.project.ratio_app.model.RatioChecker;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.RatioCheckerRepository;
 import com.project.ratio_app.requests.RatioCheckerPostRequest;
+import com.project.ratio_app.responses.RatioCheckerResponse;
 
 import jakarta.transaction.Transactional;
 
@@ -24,28 +25,28 @@ public class RatioCheckerService {
         this.currencyService = currencyService;
     }
 
-    public Page<RatioChecker> getRatioCheckers(Pageable pageable){
-        return ratioCheckerRepository.findAll(pageable);
+    public Page<RatioCheckerResponse> getRatioCheckers(Pageable pageable){
+        return ratioCheckerRepository.findAllAsResponse(pageable);
     }
 
-    public List<RatioChecker> getRatioCheckerByUser(User user) {
-        return ratioCheckerRepository.findAllByUser(user);
+    public List<RatioCheckerResponse> getRatioCheckerByUser(User user) {
+        return ratioCheckerRepository.findAllByUserAsResponse(user);
     }
 
     @Transactional
     public RatioChecker postRatioChecker(RatioCheckerPostRequest postRequest, User user) {
-        if (postRequest.getCurrencyId1().equals(postRequest.getCurrencyId2())) {
+        if (postRequest.getCurrencyNumeratorId().equals(postRequest.getCurrencyDenominatorId())) {
             throw new IllegalArgumentException("Currency 1 and Currency 2 must be different.");
         }
-        Currency currency1 = currencyService.getCurrencyById(postRequest.getCurrencyId1());
-        Currency currency2 = currencyService.getCurrencyById(postRequest.getCurrencyId2());
+        Currency currency1 = currencyService.getCurrencyById(postRequest.getCurrencyNumeratorId());
+        Currency currency2 = currencyService.getCurrencyById(postRequest.getCurrencyDenominatorId());
 
         RatioChecker ratioChecker = RatioChecker.builder()
             .name(postRequest.getName())
             .user(user)
-            .currency1(currency1)
+            .currencyNumerator(currency1)
             .minorUnitAmount1(postRequest.getMinorUnitAmount1())
-            .currency2(currency2)
+            .currencyDenominator(currency2)
             .minorUnitAmount2(postRequest.getMinorUnitAmount2())
             .triggerCondition(postRequest.getTriggerCondition())
             .build();

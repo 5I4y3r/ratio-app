@@ -42,6 +42,7 @@ price:
         delay-30s.: PT30S
         delay-1h: PT1H
         delay-12h: PT12H
+        enabled: false
     tracked-currencies: BRL,EUR,RUB
 
 rates:

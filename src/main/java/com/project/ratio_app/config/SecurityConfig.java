@@ -45,11 +45,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/currencies/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/currencies/**").hasRole("ADMIN")
 
+                .requestMatchers( "/users/**").authenticated()
+                
                 .requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/users/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/users/**").hasRole("ADMIN")
 
-                .requestMatchers( "/users/**").authenticated()
 
                 .requestMatchers("/ratio-checkers/**").authenticated()
                 .anyRequest().authenticated())

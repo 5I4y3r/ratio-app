@@ -11,9 +11,9 @@ public class RatioCheckerCreator {
     public static RatioChecker createRatioChecker(User user, Currency c1, Long amount1, Currency c2, Long amount2, TriggerCondition tc){
         return RatioChecker.builder()
             .user(user)
-            .currency1(c1)
+            .currencyNumerator(c1)
             .minorUnitAmount1(amount1)
-            .currency2(c2)
+            .currencyDenominator(c2)
             .minorUnitAmount2(amount2)
             .triggerCondition(tc)
             .build();  

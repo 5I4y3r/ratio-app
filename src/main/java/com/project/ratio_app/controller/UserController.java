@@ -60,12 +60,14 @@ public class UserController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponse> postUser(@Valid @RequestBody UserPostRequest userRequest){
         UserResponse userResponse = userService.postUser(userRequest, Role.USER);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 
     @PostMapping("/admin")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserResponse> postAdmin(@Valid @RequestBody UserPostRequest userRequest){
         UserResponse userResponse = userService.postUser(userRequest, Role.ADMIN);
         return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);

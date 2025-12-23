@@ -6,6 +6,8 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +19,23 @@ import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.repository.CurrencyRepository;
 import com.project.ratio_app.responses.FxResponse;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 
 @Service
+@Profile("!test")
+@ConditionalOnProperty(
+    name = "price.update.enabled",
+    havingValue = "true",
+    matchIfMissing = true
+)
 public class PriceUpdateService {
+
+    @PostConstruct
+    void init() {
+        System.out.println("PriceUpdateService INITIALIZED");
+    }
+
     private final BtcRateClient btcRateClient;
     private final FxRateClient fxRateClient;
     private final GoldRateClient goldRateClient;

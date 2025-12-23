@@ -48,7 +48,7 @@ public class RatioChecker {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "currency1_id", nullable = false)
-    private Currency currency1;
+    private Currency currencyNumerator;
 
     @Column(nullable = false)
     @Positive
@@ -57,7 +57,7 @@ public class RatioChecker {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "currency2_id", nullable = false)
-    private Currency currency2;
+    private Currency currencyDenominator;
 
     @Column(nullable = false)
     @Positive

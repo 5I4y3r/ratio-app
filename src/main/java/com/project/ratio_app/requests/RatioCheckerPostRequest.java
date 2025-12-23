@@ -14,14 +14,14 @@ import lombok.NoArgsConstructor;
 public class RatioCheckerPostRequest {
     
     @NotNull(message = "Currency 1 is required")
-    Long currencyId1;
+    Long currencyNumeratorId;
 
     @NotNull(message = "Amount 1 is required")
     @Positive(message = "Amount 1 should be above 0")
     Long minorUnitAmount1;
 
     @NotNull(message = "Currency 2 is required")
-    Long currencyId2;
+    Long currencyDenominatorId;
     
     @NotNull(message = "Amount 2 is required")
     @Positive(message = "Amount 2 should be above 0")

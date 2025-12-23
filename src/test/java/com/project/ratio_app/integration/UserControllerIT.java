@@ -291,7 +291,7 @@ public class UserControllerIT{
     @Test
     @DisplayName("postUser returns unauthorized response when user is not admin")
     void postUser_ReturnsUnauthorized_WhenUserIsNotAdmin(){
-        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "hisoka");
+        UserPostRequest userRequest = new UserPostRequest("hisoka", "j@ryodan", "password");
         headers = authorizationSetting.authenticatedHeaders(
             "Spiders", "from@mars", "canYouHearMe", Role.USER
         );
