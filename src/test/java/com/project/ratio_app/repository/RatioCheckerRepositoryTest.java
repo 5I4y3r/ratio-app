@@ -42,8 +42,8 @@ public class RatioCheckerRepositoryTest {
     private CurrencyRepository currencyRepository;
 
     private User user;
-    private Currency currency1;
-    private Currency currency2;
+    private Currency currencyNumerator;
+    private Currency currencyDenominator;
 
     @BeforeEach
     void setup(){
@@ -51,11 +51,11 @@ public class RatioCheckerRepositoryTest {
             UserCreator.createUser("user", "user@mail", "thisPass")
         );
 
-        currency1 = currencyRepository.save(
+        currencyNumerator = currencyRepository.save(
             CurrencyCreator.createCurrency("btc", BigDecimal.valueOf(123), "1 btc per usd")
         );
 
-        currency2 = currencyRepository.save(
+        currencyDenominator = currencyRepository.save(
             CurrencyCreator.createCurrency("usd", BigDecimal.valueOf(1), "base coin")
         );
     }
@@ -63,7 +63,7 @@ public class RatioCheckerRepositoryTest {
     @Test
     @DisplayName("Save persists ratio checker when successful")
     public void save_PersistUser_WhenSuccessful(){
-        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currency1, 2L, currency2, 4L,
+        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyDenominator, 4L,
             TriggerCondition.ABOVE);
         ratioCheckerRepository.save(ratioChecker);
 
@@ -75,7 +75,7 @@ public class RatioCheckerRepositoryTest {
     @Test
     @DisplayName("Save persists throws DataIntegrityViolationException when currencies are the same")
     public void save_ThrowsException_WhenSameCurrency(){
-        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currency1, 2L, currency1, 4L,
+        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyNumerator, 4L,
             TriggerCondition.ABOVE);
 
         Assertions.assertThatThrownBy(() -> ratioCheckerRepository.save(ratioChecker))
@@ -86,7 +86,7 @@ public class RatioCheckerRepositoryTest {
     @Test
     @DisplayName("Delete removes ratio checker when successful")
     public void delete_RemoveRatioChecker_WhenSuccessful(){
-        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currency1, 2L, currency2, 4L,
+        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyDenominator, 4L,
             TriggerCondition.ABOVE);
         RatioChecker savedRatioChecker = ratioCheckerRepository.save(ratioChecker);
 
@@ -99,7 +99,7 @@ public class RatioCheckerRepositoryTest {
     @Test
     @DisplayName("FindAllByUser returns list of ratio checkers when successful")
     public void findAllByUser_ReturnsListOfRatioCheckers_WhenSuccessful(){
-        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currency1, 2L, currency2, 4L,
+        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyDenominator, 4L,
             TriggerCondition.ABOVE);
         RatioChecker savedRatioChecker = ratioCheckerRepository.save(ratioChecker); 
         List<RatioChecker> ratioCheckers = ratioCheckerRepository.findAllByUser(user);
@@ -110,7 +110,7 @@ public class RatioCheckerRepositoryTest {
     @Test
     @DisplayName("FindByIdAndUser returns list of ratio checkers when successful")
     public void findByIdAndUser_ReturnsRatioChecker_WhenSuccessful(){
-        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currency1, 2L, currency2, 4L,
+        RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyDenominator, 4L,
             TriggerCondition.ABOVE);
         ratioCheckerRepository.save(ratioChecker); 
         Optional<RatioChecker> optRatioChecker = ratioCheckerRepository.findByIdAndUser(ratioChecker.getId(), user);

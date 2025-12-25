@@ -1,6 +1,7 @@
 package com.project.ratio_app.services;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -33,24 +34,26 @@ public class PriceUpdateService {
 
     @PostConstruct
     void init() {
-        System.out.println("PriceUpdateService INITIALIZED");
+        log.info("PriceUpdateService INITIALIZED");
     }
 
     private final BtcRateClient btcRateClient;
     private final FxRateClient fxRateClient;
     private final GoldRateClient goldRateClient;
     private final CurrencyRepository currencyRepository;
+    private final RatioEvaluationService ratioEvaluationService;
     private final List<String> codeCurrencies;
     private static final Logger log = LoggerFactory.getLogger(PriceUpdateService.class);
 
     public PriceUpdateService(BtcRateClient btcRateClient, FxRateClient exchageRateClient, GoldRateClient goldRateClient,
-        CurrencyRepository currencyRepository,
+        CurrencyRepository currencyRepository, RatioEvaluationService ratioEvaluationService,
         @Value("${price.tracked-currencies}") List<String> codeCurrencies
     ) {
         this.btcRateClient = btcRateClient;
         this.fxRateClient = exchageRateClient;
         this.goldRateClient = goldRateClient;
         this.currencyRepository = currencyRepository;
+        this.ratioEvaluationService = ratioEvaluationService;
         this.codeCurrencies = codeCurrencies;
     }
 
@@ -59,7 +62,7 @@ public class PriceUpdateService {
     @Transactional
     public void updateBtcPrice(){
         BigDecimal btcUsdPrice = btcRateClient.getBtcUsdPrice();
-        log.info("Fetched BTC/USD price: " + btcUsdPrice);
+        log.info("Fetched BTC/USD price: {}", btcUsdPrice);
 
         if (btcUsdPrice == null || btcUsdPrice.signum() <= 0) {
             log.warn("Missing or invalid BTC price");
@@ -70,24 +73,14 @@ public class PriceUpdateService {
             .orElseThrow(() -> new ResourceNotFoundException("Currency 'btc' not found"));
 
         btc.setPrice(btcUsdPrice);
+        //ratioEvaluationService.evaluateForCurrency(btc);
     }
-
-    // @Scheduled(fixedDelayString = "${price.update.delay-1h}")
-    // @Transactional
-    // public void updateRealPrice(){
-    //     BigDecimal btcRealPrice = btcRateClient.getBtcRealPrice();
-    //     System.out.println("Fetched BTC/Real price: " + btcRealPrice);
-
-    //     if (btcRealPrice == null || btcRealPrice.signum() <= 0) {
-    //         throw new IllegalStateException("Invalid BTC/USD price fetched");
-    //     }
-    // }
 
     @Scheduled(fixedDelayString = "${price.update.delay-1h}")
     @Transactional
     public void updateFxPrices(){
         FxResponse fxResponse = fxRateClient.getFxRate();
-        log.info("Fetched FX rates: " + fxResponse);
+        log.info("Fetched FX rates: {}", fxResponse);
 
         for (String code : codeCurrencies){
             BigDecimal rate = fxResponse.rates().get(code);
@@ -97,10 +90,13 @@ public class PriceUpdateService {
                 continue;
             }
 
+            BigDecimal usdPerUnit = BigDecimal.ONE.divide(rate, 18, RoundingMode.HALF_EVEN);
+
             Currency currency = currencyRepository.findByNameIgnoreCase(code)
             .orElseThrow(() -> new ResourceNotFoundException("Currency '" + code + "' not found"));
 
-            currency.setPrice(rate);
+            currency.setPrice(usdPerUnit);
+            //ratioEvaluationService.evaluateForCurrency(currency);
         }
     }
 
@@ -108,7 +104,7 @@ public class PriceUpdateService {
     @Transactional
     public void updateGoldPrice(){
         BigDecimal goldGramPrice = goldRateClient.getGoldUSDPrice();
-        log.info("Fetched gold price: " + goldGramPrice);
+        log.info("Fetched gold price: {}", goldGramPrice);
 
         if (goldGramPrice == null || goldGramPrice.signum() <= 0) {
             log.warn("Missing or invalid gold price");
@@ -118,8 +114,7 @@ public class PriceUpdateService {
         Currency gold = currencyRepository.findByNameIgnoreCase("xau")
             .orElseThrow(() -> new ResourceNotFoundException("Currency 'xau' not found"));
 
-
         gold.setPrice(goldGramPrice);
+        //ratioEvaluationService.evaluateForCurrency(gold);
     }
-
 }

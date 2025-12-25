@@ -11,6 +11,7 @@ import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.model.RatioChecker;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.repository.RatioCheckerRepository;
+import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.RatioCheckerPostRequest;
 import com.project.ratio_app.responses.RatioCheckerResponse;
 
@@ -20,43 +21,70 @@ import jakarta.transaction.Transactional;
 public class RatioCheckerService {
     private final RatioCheckerRepository ratioCheckerRepository;
     private final CurrencyService currencyService;
-    public RatioCheckerService(RatioCheckerRepository ratioCheckerRepository, CurrencyService currencyService) {
+    private final UserRepository userRepository;
+
+    public RatioCheckerService(RatioCheckerRepository ratioCheckerRepository, CurrencyService currencyService, UserRepository userRepository) {
         this.ratioCheckerRepository = ratioCheckerRepository;
         this.currencyService = currencyService;
+        this.userRepository = userRepository;
     }
 
     public Page<RatioCheckerResponse> getRatioCheckers(Pageable pageable){
         return ratioCheckerRepository.findAllAsResponse(pageable);
     }
 
-    public List<RatioCheckerResponse> getRatioCheckerByUser(User user) {
+    public List<RatioCheckerResponse> getRatioCheckerByUser(String username) {
+        User user = loadUser(username);
         return ratioCheckerRepository.findAllByUserAsResponse(user);
     }
 
     @Transactional
-    public RatioChecker postRatioChecker(RatioCheckerPostRequest postRequest, User user) {
+    public RatioCheckerResponse postRatioChecker(RatioCheckerPostRequest postRequest, String username) {
+        User user = loadUser(username); 
         if (postRequest.getCurrencyNumeratorId().equals(postRequest.getCurrencyDenominatorId())) {
             throw new IllegalArgumentException("Currency 1 and Currency 2 must be different.");
         }
-        Currency currency1 = currencyService.getCurrencyById(postRequest.getCurrencyNumeratorId());
-        Currency currency2 = currencyService.getCurrencyById(postRequest.getCurrencyDenominatorId());
+        Currency currencyNumerator = currencyService.getCurrencyById(postRequest.getCurrencyNumeratorId());
+        Currency currencyDenominator = currencyService.getCurrencyById(postRequest.getCurrencyDenominatorId());
 
         RatioChecker ratioChecker = RatioChecker.builder()
             .name(postRequest.getName())
             .user(user)
-            .currencyNumerator(currency1)
+            .currencyNumerator(currencyNumerator)
             .minorUnitAmount1(postRequest.getMinorUnitAmount1())
-            .currencyDenominator(currency2)
+            .currencyDenominator(currencyDenominator)
             .minorUnitAmount2(postRequest.getMinorUnitAmount2())
             .triggerCondition(postRequest.getTriggerCondition())
             .build();
-        return ratioCheckerRepository.save(ratioChecker);
+        RatioChecker saved = ratioCheckerRepository.save(ratioChecker);
+        return toResponse(saved);
     }
 
     @Transactional
-    public void deleteRatioChecker(Long id, User user) {
+    public void deleteRatioChecker(Long id, String username) {
+        User user = loadUser(username);
         RatioChecker rc = ratioCheckerRepository.findByIdAndUser(id, user)
-        .orElseThrow(() -> new ResourceNotFoundException("Ratio check not found"));
-            ratioCheckerRepository.delete(rc);
+            .orElseThrow(() -> new ResourceNotFoundException("Ratio check not found"));
+        ratioCheckerRepository.delete(rc);
     }
+
+    private User loadUser(String username){
+        return userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User '" + username + "'not found"));
+    }
+
+    private RatioCheckerResponse toResponse(RatioChecker rc) {
+    return new RatioCheckerResponse(
+        rc.getId(),
+        rc.getCurrencyNumerator().getId(),
+        rc.getCurrencyNumerator().getName(),
+        rc.getMinorUnitAmount1(),
+        rc.getCurrencyDenominator().getId(),
+        rc.getCurrencyDenominator().getName(),
+        rc.getMinorUnitAmount2(),
+        rc.getUser().getId(),
+        rc.getUser().getUsername(),
+        rc.getUser().getEmail()
+    );
+}
 }

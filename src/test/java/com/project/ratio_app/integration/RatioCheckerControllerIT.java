@@ -2,6 +2,7 @@ package com.project.ratio_app.integration;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,7 +19,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
@@ -30,9 +30,9 @@ import com.project.ratio_app.ratioChecker.TriggerCondition;
 import com.project.ratio_app.repository.CurrencyRepository;
 import com.project.ratio_app.repository.RatioCheckerRepository;
 import com.project.ratio_app.repository.UserRepository;
+import com.project.ratio_app.requests.RatioCheckerPostRequest;
 import com.project.ratio_app.responses.PageResponse;
 import com.project.ratio_app.responses.RatioCheckerResponse;
-import com.project.ratio_app.user.Role;
 import com.project.ratio_app.util.AuthorizationSetting;
 import com.project.ratio_app.util.CurrencyCreator;
 import com.project.ratio_app.util.RatioCheckerCreator;
@@ -65,6 +65,9 @@ public class RatioCheckerControllerIT {
 
     private User user;
     private User admin;
+    private Currency c1;
+    private Currency c2;
+    private RatioChecker rc;
 
     @Autowired
     private AuthorizationSetting authorizationSetting;
@@ -89,9 +92,9 @@ public class RatioCheckerControllerIT {
     }
 
     void setupRatioChecker() {
-        Currency c1 = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(200.50)));
-        Currency c2 = currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(100.25)));
-        ratioCheckerRepository.save(RatioCheckerCreator.createRatioChecker(user, c1, 1L, c2, 2L, TriggerCondition.BELOW));
+        c1 = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(200.50)));
+        c2 = currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(100.25)));
+        rc = ratioCheckerRepository.save(RatioCheckerCreator.createRatioChecker(user, c1, 1L, c2, 2L, TriggerCondition.BELOW));
     }
 
     @BeforeEach
@@ -109,7 +112,7 @@ public class RatioCheckerControllerIT {
     // }
 
     @Test
-    @DisplayName("Get ratio checkers by user returns 200 and page of ratio checkers when successful")
+    @DisplayName("getRatioCheckers returns 200 and page of ratio checkers when successful")
     void getRatioCheckersReturns200AndPageOfRatioCheckersWhenSuccessful() {
         ResponseEntity<PageResponse<RatioCheckerResponse>> response = testRestTemplate.exchange(
             "/ratio-checkers/admin",
@@ -122,15 +125,8 @@ public class RatioCheckerControllerIT {
         Assertions.assertThat(response.getBody().getContent()).hasSize(1);
     }
 
-    // @GetMapping
-    // @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    // public ResponseEntity<List <RatioChecker>> getRatioCheckerByUser(@AuthenticationPrincipal User user) {
-    //     List<RatioChecker> ratioCheckers = ratioCheckerService.getRatioCheckerByUser(user);
-    //     return ResponseEntity.ok(ratioCheckers);
-    // }
-
     @Test
-    @DisplayName("Get ratio checkers by user returns 200 and list of ratio checkers when successful")
+    @DisplayName("getRatioCheckersByUser returns 200 and list of ratio checkers when successful")
     void getRatioCheckersByUserReturns200AndListOfRatioCheckersWhenSuccessful() {
 
         ResponseEntity<List<RatioChecker>> response = testRestTemplate.exchange(
@@ -143,19 +139,77 @@ public class RatioCheckerControllerIT {
         Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         Assertions.assertThat(response.getBody()).hasSize(1);
     }
-    // @PostMapping
-    // @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    // public ResponseEntity<RatioChecker> postRatioChecker(@Valid @RequestBody RatioCheckerPostRequest postRequest,
-    //     @AuthenticationPrincipal User user
-    // ) {
-    //     RatioChecker ratioChecker = ratioCheckerService.postRatioChecker(postRequest, user);
-    //     return ResponseEntity.status(HttpStatus.CREATED).body(ratioChecker);
-    // }
 
-    // @DeleteMapping("/{id}")
-    // @PreAuthorize("hasAnyRole('ADMIN','USER')")
-    // public ResponseEntity<Void> deleteRatioChecker(@PathVariable Long id, @AuthenticationPrincipal User user) {
-    //     ratioCheckerService.deleteRatioChecker(id, user);
-    //     return ResponseEntity.noContent().build();
-    // }
+    @Test
+    @DisplayName("postRatioChecker returns 201 and checker response when successful")
+    void postRatioCheckerReturns201AndCheckerResponseWhenSuccessful() {
+        RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(c1.getId(), 1L, c2.getId(), 2L,
+            TriggerCondition.ABOVE, null);
+        ResponseEntity<RatioCheckerResponse> response = testRestTemplate.exchange(
+            "/ratio-checkers",
+            HttpMethod.POST,
+            new HttpEntity<>(postRequest, headersUser),
+            RatioCheckerResponse.class
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Assertions.assertThat(response.getBody())
+        .extracting(
+            rc -> rc.userId(),
+            rc -> rc.currencyNumeratorId(),
+            rc -> rc.currencyDenominatorId()
+        )
+        .containsExactly(
+            user.getId(),
+            c1.getId(),
+            c2.getId()
+        );
+    }
+
+    @Test
+    @DisplayName("deleteRatioChecker returns 204 when successful")
+    void deleteRatioCheckerReturns204WhenSuccessful() {
+        
+        ResponseEntity<RatioChecker> response = testRestTemplate.exchange(
+            "/ratio-checkers/{id}",
+            HttpMethod.DELETE,
+            new HttpEntity<>(headersUser),
+            RatioChecker.class,
+            rc.getId()
+        );
+        Optional<RatioChecker> optRc = ratioCheckerRepository.findById(rc.getId());
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        Assertions.assertThat(optRc).isEmpty();
+    }
+
+    @Test
+    @DisplayName("deleteRatioChecker returns 404 when token is from another user")
+    void deleteRatioCheckerReturns404WhenSuccessful() {
+        
+        ResponseEntity<RatioChecker> response = testRestTemplate.exchange(
+            "/ratio-checkers/{id}",
+            HttpMethod.DELETE,
+            new HttpEntity<>(headersAdmin),
+            RatioChecker.class,
+            rc.getId()
+        );
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("deleteRatioChecker returns 401 when no header is sent")
+    void deleteRatioCheckerReturns401WhenSuccessful() {
+        
+        ResponseEntity<RatioChecker> response = testRestTemplate.exchange(
+            "/ratio-checkers/{id}",
+            HttpMethod.DELETE,
+            null,
+            RatioChecker.class,
+            rc.getId()
+        );
+
+        Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
 }

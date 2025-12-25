@@ -29,7 +29,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "ratio_checkers")
-@Check(constraints = "currency1_id <> currency2_id")
+@Check(constraints = "currency_numerator_id <> currency_denominator_id")
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
@@ -47,7 +47,7 @@ public class RatioChecker {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "currency1_id", nullable = false)
+    @JoinColumn(name = "currency_numerator_id", nullable = false)
     private Currency currencyNumerator;
 
     @Column(nullable = false)
@@ -56,7 +56,7 @@ public class RatioChecker {
 
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "currency2_id", nullable = false)
+    @JoinColumn(name = "currency_denominator_id", nullable = false)
     private Currency currencyDenominator;
 
     @Column(nullable = false)

@@ -49,4 +49,12 @@ public interface RatioCheckerRepository extends JpaRepository <RatioChecker, Lon
     where u = :user
     """)
     List<RatioCheckerResponse> findAllByUserAsResponse(@Param("user") User user);
+
+    @Query("""
+        select rc
+        from RatioChecker rc
+        where rc.currencyNumerator.id in :currencyIds
+        or rc.currencyDenominator.id in :currencyIds
+    """)
+    List<RatioChecker> findAllByCurrencyIds(List<Long> currencyIds);
 }
