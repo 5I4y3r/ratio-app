@@ -41,19 +41,17 @@ public class PriceUpdateService {
     private final FxRateClient fxRateClient;
     private final GoldRateClient goldRateClient;
     private final CurrencyRepository currencyRepository;
-    private final RatioEvaluationService ratioEvaluationService;
     private final List<String> codeCurrencies;
     private static final Logger log = LoggerFactory.getLogger(PriceUpdateService.class);
 
     public PriceUpdateService(BtcRateClient btcRateClient, FxRateClient exchageRateClient, GoldRateClient goldRateClient,
-        CurrencyRepository currencyRepository, RatioEvaluationService ratioEvaluationService,
+        CurrencyRepository currencyRepository,
         @Value("${price.tracked-currencies}") List<String> codeCurrencies
     ) {
         this.btcRateClient = btcRateClient;
         this.fxRateClient = exchageRateClient;
         this.goldRateClient = goldRateClient;
         this.currencyRepository = currencyRepository;
-        this.ratioEvaluationService = ratioEvaluationService;
         this.codeCurrencies = codeCurrencies;
     }
 
@@ -73,7 +71,6 @@ public class PriceUpdateService {
             .orElseThrow(() -> new ResourceNotFoundException("Currency 'btc' not found"));
 
         btc.setPrice(btcUsdPrice);
-        //ratioEvaluationService.evaluateForCurrency(btc);
     }
 
     @Scheduled(fixedDelayString = "${price.update.delay-1h}")
@@ -96,7 +93,6 @@ public class PriceUpdateService {
             .orElseThrow(() -> new ResourceNotFoundException("Currency '" + code + "' not found"));
 
             currency.setPrice(usdPerUnit);
-            //ratioEvaluationService.evaluateForCurrency(currency);
         }
     }
 
@@ -115,6 +111,5 @@ public class PriceUpdateService {
             .orElseThrow(() -> new ResourceNotFoundException("Currency 'xau' not found"));
 
         gold.setPrice(goldGramPrice);
-        //ratioEvaluationService.evaluateForCurrency(gold);
     }
 }

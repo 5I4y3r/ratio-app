@@ -1,5 +1,8 @@
 package com.project.ratio_app.responses;
 
+import java.time.Duration;
+import java.time.Instant;
+
 public record RatioCheckerResponse(
         Long id,
         Long currencyNumeratorId,
@@ -10,5 +13,7 @@ public record RatioCheckerResponse(
         Long minorUnitAmount2,
         Long userId,
         String userName,
-        String userEmail
+        String userEmail,
+        Instant lastMessageMoment,
+        long cooldownMinutes
 ) {}

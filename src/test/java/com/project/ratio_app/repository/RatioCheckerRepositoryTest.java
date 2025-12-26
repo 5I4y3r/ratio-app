@@ -1,6 +1,7 @@
 package com.project.ratio_app.repository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,11 +53,11 @@ public class RatioCheckerRepositoryTest {
         );
 
         currencyNumerator = currencyRepository.save(
-            CurrencyCreator.createCurrency("btc", BigDecimal.valueOf(123), "1 btc per usd")
+            CurrencyCreator.createCurrency("btc", BigDecimal.valueOf(123), Instant.now(), "1 btc per usd")
         );
 
         currencyDenominator = currencyRepository.save(
-            CurrencyCreator.createCurrency("usd", BigDecimal.valueOf(1), "base coin")
+            CurrencyCreator.createCurrency("usd", BigDecimal.valueOf(1), Instant.now(), "base coin")
         );
     }
 

@@ -4,6 +4,7 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +45,7 @@ class CurrencyServiceTest {
     @DisplayName("getCurrencies returns a page of currencies when successful")
     void getCurrencies_ReturnsPage_WhenSuccessful() {
         Page<Currency> mockPage = new PageImpl<>(
-            List.of(CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), 1L))
+            List.of(CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), Instant.now(), "bitcoins", 1L))
         );
 
         PageRequest pageable = PageRequest.of(0, 10);
@@ -59,7 +60,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("getCurrencyById returns currency when found")
     void getCurrencyById_ReturnsCurrency_WhenFound() {
-        Currency currency = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), 1L);
+        Currency currency = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), Instant.now(), "bitcoins", 1L);
         when(currencyRepository.findById(1L)).thenReturn(Optional.of(currency));
 
         Currency result = currencyService.getCurrencyById(1L);
@@ -80,9 +81,9 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("postCurrency returns saved currency when successful")
     void postCurrency_ReturnsCurrency_WhenSuccessful() {
-        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(1000), "grams per satoshi");
-        Currency mapped = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), null);
-        Currency saved = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), 1L);
+        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(1000), "grams per satoshi",  "grams of 24k gold");
+        Currency mapped = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), Instant.now(), "bitcoins",  null);
+        Currency saved = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), Instant.now(), "bitcoins" ,1L);
 
         when(currencyRepository.existsByName("BTC")).thenReturn(false);
         when(currencyMapper.toEntity(request)).thenReturn(mapped);
@@ -97,7 +98,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("postCurrency throws exception when name already exists")
     void postCurrency_ThrowsException_WhenNameExists() {
-        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(1000), "grams per satoshi");
+        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(1000), "grams per satoshi",  "bitcoins");
 
         when(currencyRepository.existsByName("BTC")).thenReturn(true);
 
@@ -109,7 +110,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("postCurrency throws exception when ratio is null")
     void postCurrency_ThrowsException_RatioNull() {
-        CurrencyRequest request = new CurrencyRequest("BTC", null, "grams per satoshi");
+        CurrencyRequest request = new CurrencyRequest("BTC", null, "grams per satoshi",  "bitcoins");
 
         Assertions.assertThatThrownBy(() -> currencyService.postCurrency(request))
             .isInstanceOf(IllegalArgumentException.class)
@@ -119,7 +120,7 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("postCurrency throws exception when ratio is not above zero")
     void postCurrency_ThrowsException_RatioIsNotAbove0() {
-        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(0), "grams per satoshi");
+        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(0), "grams per satoshi",  "bitcoins");
 
         Assertions.assertThatThrownBy(() -> currencyService.postCurrency(request))
             .isInstanceOf(IllegalArgumentException.class)
@@ -151,9 +152,9 @@ class CurrencyServiceTest {
     void updateCurrencyById_Updates_WhenSuccessful() {
         Long id = 10L;
 
-        CurrencyRequest request = new CurrencyRequest("ETH", BigDecimal.valueOf(2000), "unit per satoshi");
-        Currency existing = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), 10L);
-        Currency updated = CurrencyCreator.createValidCurrency("ETH", BigDecimal.valueOf(2000), 10L);
+        CurrencyRequest request = new CurrencyRequest("ETH", BigDecimal.valueOf(2000), "unit per satoshi", "bitcoins");
+        Currency existing = CurrencyCreator.createValidCurrency("BTC", BigDecimal.valueOf(1000), Instant.now(), "bitcoins", 10L);
+        Currency updated = CurrencyCreator.createValidCurrency("ETH", BigDecimal.valueOf(2000), Instant.now(), "ethereum coins", 10L);
 
         when(currencyRepository.findById(id)).thenReturn(Optional.of(existing));
         when(currencyRepository.existsByName("ETH")).thenReturn(false);
@@ -169,8 +170,8 @@ class CurrencyServiceTest {
     @Test
     @DisplayName("updateCurrencyById throws when updated name already exists")
     void updateCurrencyById_Throws_WhenNameExists() {
-        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(3000), null);
-        Currency existingCurrency = CurrencyCreator.createValidCurrency("ETH", BigDecimal.valueOf(2000), 1L);
+        CurrencyRequest request = new CurrencyRequest("BTC", BigDecimal.valueOf(3000), null, "bitcoins");
+        Currency existingCurrency = CurrencyCreator.createValidCurrency("ETH", BigDecimal.valueOf(2000), Instant.now(), "ethereum coins", 1L);
 
         when(currencyRepository.findById(1L)).thenReturn(Optional.of(existingCurrency));
         when(currencyRepository.existsByName("BTC")).thenReturn(true);

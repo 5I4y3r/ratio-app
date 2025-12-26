@@ -1,6 +1,7 @@
 package com.project.ratio_app.integration;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -92,8 +93,8 @@ public class RatioCheckerControllerIT {
     }
 
     void setupRatioChecker() {
-        c1 = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(200.50)));
-        c2 = currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(100.25)));
+        c1 = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(200.50), Instant.now(), "grams of 24k gold"));
+        c2 = currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(100.25), Instant.now(), "grams of silver"));
         rc = ratioCheckerRepository.save(RatioCheckerCreator.createRatioChecker(user, c1, 1L, c2, 2L, TriggerCondition.BELOW));
     }
 
@@ -144,7 +145,7 @@ public class RatioCheckerControllerIT {
     @DisplayName("postRatioChecker returns 201 and checker response when successful")
     void postRatioCheckerReturns201AndCheckerResponseWhenSuccessful() {
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(c1.getId(), 1L, c2.getId(), 2L,
-            TriggerCondition.ABOVE, null);
+            TriggerCondition.ABOVE, null, 15L);
         ResponseEntity<RatioCheckerResponse> response = testRestTemplate.exchange(
             "/ratio-checkers",
             HttpMethod.POST,

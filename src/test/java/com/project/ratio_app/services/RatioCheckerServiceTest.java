@@ -6,6 +6,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -56,8 +58,8 @@ public class RatioCheckerServiceTest {
     @BeforeEach
     void setup(){
         user = UserCreator.createValidUser(1L, "user", "user@mail", "thisPass");
-        currencyNumerator = CurrencyCreator.createValidCurrency("btc", BigDecimal.valueOf(123), 1L,"1 btc per usd");
-        currencyDenominator = CurrencyCreator.createValidCurrency("usd", BigDecimal.valueOf(1), 2L,"1 btc per usd");
+        currencyNumerator = CurrencyCreator.createValidCurrency("btc", BigDecimal.valueOf(123), Instant.now(), "bitcoins",1L,"1 btc per usd");
+        currencyDenominator = CurrencyCreator.createValidCurrency("usd", BigDecimal.valueOf(1), Instant.now(), "USD",2L,"1 btc per usd");
     }
 
     Page<RatioCheckerResponse> createMockPage() {
@@ -66,7 +68,7 @@ public class RatioCheckerServiceTest {
                 1L,
                 1L, "Bitcoin", 1000L,
                 2L, "US Dollar", 50000L,
-                10L, "lex", "lex@email.com"
+                10L, "lex", "lex@email.com", Instant.now(), 15
             );
 
         return new PageImpl<>(List.of(response));
@@ -118,7 +120,7 @@ public class RatioCheckerServiceTest {
     @DisplayName("postRatioChecker returns RatioChecker when successful")
     void postRatioChecker_returnsRatioChecker_WhenSuccessful(){
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(currencyNumerator.getId(), 2L, 
-            currencyDenominator.getId(), 4L, TriggerCondition.ABOVE, "check");
+            currencyDenominator.getId(), 4L, TriggerCondition.ABOVE, "check",15L);
 
         when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
             Optional.of(user)
@@ -137,7 +139,7 @@ public class RatioCheckerServiceTest {
     @DisplayName("postRatioChecker throws exception when same currency is selected")
     void postRatioChecker_throwsException_WhenSameCurrencyIsSelected(){
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(currencyNumerator.getId(), 2L, 
-            currencyNumerator.getId(), 4L, TriggerCondition.ABOVE, "check");
+            currencyNumerator.getId(), 4L, TriggerCondition.ABOVE, "check", 15L);
 
         when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
             Optional.of(user)

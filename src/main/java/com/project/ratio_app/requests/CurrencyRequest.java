@@ -4,6 +4,7 @@ package com.project.ratio_app.requests;
 
 import java.math.BigDecimal;
 
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -27,6 +28,9 @@ public class CurrencyRequest {
     private BigDecimal price;
 
     private String description;
+
+    @NotNull(message = "Value description is required")
+    private String unitDescription;
 
     public String getName() {
         return name;
@@ -52,4 +56,11 @@ public class CurrencyRequest {
         this.description = description;
     }
 
+    public String getUnitDescription() {
+        return unitDescription;
+    }
+
+    public void setUnitDescription(String unitDescription) {
+        this.unitDescription = unitDescription;
+    }
 }

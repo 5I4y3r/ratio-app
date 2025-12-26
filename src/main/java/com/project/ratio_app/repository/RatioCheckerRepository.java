@@ -26,7 +26,7 @@ public interface RatioCheckerRepository extends JpaRepository <RatioChecker, Lon
             rc.id,
             cn.id, cn.name, rc.minorUnitAmount1,
             cd.id, cd.name, rc.minorUnitAmount2,
-            u.id, u.username, u.email
+            u.id, u.username, u.email, rc.lastMessageMoment, rc.cooldownMinutes
         )
         from RatioChecker rc
         join rc.currencyNumerator cn
@@ -40,7 +40,7 @@ public interface RatioCheckerRepository extends JpaRepository <RatioChecker, Lon
         rc.id,
         cn.id, cn.name, rc.minorUnitAmount1,
         cd.id, cd.name, rc.minorUnitAmount2,
-        u.id, u.username, u.email
+        u.id, u.username, u.email, rc.lastMessageMoment, rc.cooldownMinutes
     )
     from RatioChecker rc
     join rc.currencyNumerator cn

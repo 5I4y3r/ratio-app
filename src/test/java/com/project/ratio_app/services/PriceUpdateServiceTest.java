@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,7 +52,7 @@ public class PriceUpdateServiceTest {
     @DisplayName("updateBtcPrice updates price for btc Currency")
     void updateBtcPrice_UpdatesBtcPrice_WhenSuccessful() {
         BigDecimal fetchedPrice = BigDecimal.valueOf(30000);
-        Currency btc = CurrencyCreator.createValidCurrency("btc", fetchedPrice, 1L);
+        Currency btc = CurrencyCreator.createValidCurrency("btc", fetchedPrice, Instant.now(), "bitcoins", 1L);
 
         when(btcRateClientMock.getBtcUsdPrice()).thenReturn(fetchedPrice);
         when(currencyRepositoryMock.findByNameIgnoreCase("btc")).thenReturn(

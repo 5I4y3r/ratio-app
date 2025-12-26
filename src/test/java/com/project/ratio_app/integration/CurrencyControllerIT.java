@@ -1,6 +1,7 @@
 package com.project.ratio_app.integration;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.Map;
 
 import org.assertj.core.api.Assertions;
@@ -76,8 +77,8 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("getCurrencies returns page of currencies when successful")
     void getCurrencies_ReturnsCurrencyPage_WhenSuccessful(){
-        currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(200.50)));
-        currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(100.25)));
+        currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(200.50), Instant.now(), "grams of 24k gold"));
+        currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(100.25), Instant.now(), "grams of silver"));
 
         ResponseEntity<PageResponse <Currency>> response = testRestTemplate.exchange("/currencies",
             HttpMethod.GET,
@@ -95,8 +96,8 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("getCurrencies returns page of currencies when role is user")
     void getCurrencies_ReturnsCurrencyPage_WhenRoleIsUser(){
-        currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111)));
-        currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(77)));
+        currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111), Instant.now(), "grams of 24k gold"));
+        currencyRepository.save(CurrencyCreator.createCurrency("silver", BigDecimal.valueOf(77), Instant.now(), "grams of 24k silver"));
         headers = authorizationSetting.authenticatedHeaders(
             "Ziggy", "star@dust", "canYouHearMe", Role.USER
         );
@@ -131,7 +132,7 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("getCurrencyById returns currency response when successful")
     void getCurrencyById_ReturnsCurrency_WhenSuccessful(){
-        Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111)));
+        Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111), Instant.now(), "grams of 24k gold"));
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies/" + currency.getId(),
             HttpMethod.GET,
@@ -163,7 +164,8 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("postCurrency returns currency response when successful")
     void postCurrency_ReturnsCurrency_WhenSuccessful(){
-        CurrencyRequest currencyRequest= new CurrencyRequest("gold", BigDecimal.valueOf(1000), null);
+        CurrencyRequest currencyRequest= new CurrencyRequest("gold", BigDecimal.valueOf(1000),
+        null,"grams of 24k gold");
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies",
             HttpMethod.POST,
@@ -180,7 +182,7 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("postCurrency returns bad request when ratio is null")
     void postCurrency_ReturnsBadRequest_WhenRatioIsNull(){
-        CurrencyRequest currencyRequest= new CurrencyRequest("gold", null, null);
+        CurrencyRequest currencyRequest= new CurrencyRequest("gold", null, null, "grams of 24k gold");
 
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/currencies",
             HttpMethod.POST,
@@ -199,7 +201,7 @@ public class CurrencyControllerIT {
         headers = authorizationSetting.authenticatedHeaders(
             "Ziggy", "star@dust", "canYouHearMe", Role.USER
         );
-        CurrencyRequest currencyRequest = new CurrencyRequest("gold", BigDecimal.valueOf(1000), null);
+        CurrencyRequest currencyRequest = new CurrencyRequest("gold", BigDecimal.valueOf(1000), null,  "grams of 24k gold");
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies",
             HttpMethod.POST,
@@ -213,7 +215,7 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("postCurrency returns unauthorized request when there is no header")
     void postCurrency_UnauthorizedRequest_WhenNoHeader(){
-        CurrencyRequest currencyRequest = new CurrencyRequest("gold", BigDecimal.valueOf(1000), null);
+        CurrencyRequest currencyRequest = new CurrencyRequest("gold", BigDecimal.valueOf(1000), null,  "grams of 24k gold");
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies",
             HttpMethod.POST,
@@ -227,7 +229,7 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("deleteCurrencyById returns no content response when successful")
     void deleteCurrencyById_ReturnsNoContent_WhenSuccessful(){
-        Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111)));
+        Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111), Instant.now(), "grams of 24k gold"));
         HttpEntity<?> entity = new HttpEntity<>(headers);
 
         ResponseEntity<Void> response = testRestTemplate.exchange("/currencies/{id}",
@@ -252,8 +254,8 @@ public class CurrencyControllerIT {
     @Test
     @DisplayName("updateCurrencyById returns currency response when successful")
     void updateCurrencyById_ReturnsCurrency_WhenSuccessful(){
-        Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111)));
-        CurrencyRequest currencyRequest= new CurrencyRequest("gold", BigDecimal.valueOf(200), "grams per satoshi");
+        Currency currency = currencyRepository.save(CurrencyCreator.createCurrency("gold", BigDecimal.valueOf(111), Instant.now(), "grams of 24k gold"));
+        CurrencyRequest currencyRequest= new CurrencyRequest("gold", BigDecimal.valueOf(200), "grams per satoshi",  "grams of 24k gold");
 
         ResponseEntity<Currency> response = testRestTemplate.exchange("/currencies/{id}",
             HttpMethod.PUT,
@@ -272,7 +274,7 @@ public class CurrencyControllerIT {
     @DisplayName("updateCurrencyById throws ResourceNotFound exception when currency does not exists")
     void updateCurrencyById_ThrowException_WhenCurrencyNotFound(){
         Long id = 404L;
-        CurrencyRequest currencyRequest= new CurrencyRequest("gold", BigDecimal.valueOf(200), null);
+        CurrencyRequest currencyRequest= new CurrencyRequest("gold", BigDecimal.valueOf(200), null,  "grams of 24k gold");
 
         ResponseEntity<Map<String, Object>> response = testRestTemplate.exchange("/currencies/{id}",
             HttpMethod.PUT,

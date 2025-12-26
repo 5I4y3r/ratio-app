@@ -1,6 +1,6 @@
 package com.project.ratio_app.config;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
         body.put("error", "Resource not found");
         body.put("message", ex.getMessage());
         body.put("status", HttpStatus.NOT_FOUND.value());
-        body.put("timestamp", LocalDateTime.now());
+        body.put("timestamp", Instant.now());
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
 
@@ -41,7 +41,7 @@ public class GlobalExceptionHandler {
         body.put("error", "Resource already exists");
         body.put("message", ex.getMessage());
         body.put("status", HttpStatus.CONFLICT.value());
-        body.put("timestamp", LocalDateTime.now());
+        body.put("timestamp", Instant.now());
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
 
@@ -53,7 +53,7 @@ public class GlobalExceptionHandler {
             Map <String, Object> body = new LinkedHashMap<>();
             body.put("error", "Illegal Argument Exception");
             body.put("status", HttpStatus.BAD_REQUEST.value());
-            body.put("timestamp", LocalDateTime.now());
+            body.put("timestamp", Instant.now());
             return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
             Map <String, Object> body = new LinkedHashMap<>();
             body.put("error", "Bad request exception, invalid fields");
             body.put("status", HttpStatus.BAD_REQUEST.value());
-            body.put("timestamp", LocalDateTime.now());
+            body.put("timestamp", Instant.now());
             body.put("fields", fields);
             body.put("messages", fieldsMessage);
             return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
             Map <String, Object> body = new LinkedHashMap<>();
             body.put("error", "Bad request exception, http message not readable");
             body.put("status", HttpStatus.BAD_REQUEST.value());
-            body.put("timestamp", LocalDateTime.now());
+            body.put("timestamp", Instant.now());
             return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
@@ -92,7 +92,7 @@ public class GlobalExceptionHandler {
             Map <String, Object> body = new LinkedHashMap<>();
             body.put("error", "Invalid credentials");
             body.put("status", HttpStatus.UNAUTHORIZED.value());
-            body.put("timestamp", LocalDateTime.now());
+            body.put("timestamp", Instant.now());
             return new ResponseEntity<>(body, HttpStatus.UNAUTHORIZED);
     }
 
@@ -102,7 +102,7 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("error", "Internal data consistency error");
         body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        body.put("timestamp", LocalDateTime.now());
+        body.put("timestamp", Instant.now());
         return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 }

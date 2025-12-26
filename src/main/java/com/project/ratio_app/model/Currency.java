@@ -1,7 +1,7 @@
 package com.project.ratio_app.model;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -36,8 +36,11 @@ public class Currency {
 
     @UpdateTimestamp
     @Column(nullable = false)
-    private LocalDateTime lastUpdated;
+    private Instant lastUpdated;
 
     @Column(nullable = true)
     private String description;
+
+    @Column(nullable = false, name = "unit_description")
+    private String unitDescription;
 }

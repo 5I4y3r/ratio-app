@@ -1,42 +1,35 @@
 package com.project.ratio_app.util;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import com.project.ratio_app.model.Currency;
 
 public class CurrencyCreator {
-    public static Currency createCurrency(String name, BigDecimal price){
+    public static Currency createCurrency(String name, BigDecimal price, Instant lastUpdated, String unitDescription){
         return Currency.builder()
             .name(name)
             .price(price)
+            .lastUpdated(lastUpdated)
+            .unitDescription(unitDescription)
             .build();
     }
 
-    public static Currency createCurrency(String name, BigDecimal price, String description){
-        return Currency.builder()
-            .name(name)
-            .price(price)
-            .description(description)
-            .build();
+    public static Currency createCurrency(String name, BigDecimal price, Instant lastUpdated, String unitDescription,String description){
+        Currency currency = createCurrency(name, price, lastUpdated, unitDescription);
+        currency.setDescription(description);
+        return currency;
     }
 
-    public static Currency createValidCurrency(String name, BigDecimal price, Long id){
-        return Currency.builder()
-            .name(name)
-            .price(price)
-            .id(id)
-            .lastUpdated(LocalDateTime.now())
-            .build();
+    public static Currency createValidCurrency(String name, BigDecimal price, Instant lastUpdated, String unitDescription, Long id){
+        Currency currency = createCurrency(name, price, lastUpdated, unitDescription);
+        currency.setId(id);
+        return currency;
     }
 
-    public static Currency createValidCurrency(String name, BigDecimal price, Long id, String description){
-        return Currency.builder()
-            .name(name)
-            .price(price)
-            .id(id)
-            .lastUpdated(LocalDateTime.now())
-            .description(description)
-            .build();
+    public static Currency createValidCurrency(String name, BigDecimal price, Instant lastUpdated, String unitDescription,  Long id, String description){
+        Currency currency = createValidCurrency(name, price, lastUpdated, unitDescription, id);
+        currency.setDescription(description);
+        return currency;
     }
 }

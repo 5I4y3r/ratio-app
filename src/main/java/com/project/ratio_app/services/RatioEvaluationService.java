@@ -2,16 +2,22 @@ package com.project.ratio_app.services;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.model.RatioChecker;
 import com.project.ratio_app.ratioChecker.TriggerCondition;
 import com.project.ratio_app.repository.RatioCheckerRepository;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class RatioEvaluationService {
@@ -31,15 +37,46 @@ public class RatioEvaluationService {
         this.ratioCheckerRepository = ratioCheckerRepository;
     }
 
-    public void evaluateForCurrency(Currency currency){
-        List <RatioChecker> listCurrency = ratioCheckerRepository.findAllByCurrencyIds(List.of(currency.getId()));
+    // @Scheduled(fixedDelayString = "${ratio.evaluation.delay}")
+    // @Transactional
+    // public void evaluateAll(){
+    //     List <RatioChecker> listCheckers = ratioCheckerRepository.findAll();
 
-        for (RatioChecker checker : listCurrency) {
-            evaluateRatio(checker).ifPresent(System.out::println);
+    //     for (RatioChecker checker : listCheckers) {
+    //         evaluateRatio(checker).ifPresent(System.out::println);
+    //     }
+    // }
+
+    private boolean isFresh(Currency currency) {
+        Duration maxAge = switch (currency.getName().toLowerCase(Locale.ROOT)) {
+            case "btc" -> Duration.ofSeconds(90);
+            case "xau" -> Duration.ofHours(24);
+            default    -> Duration.ofHours(2);
+        };
+
+        return currency.getLastUpdated()
+            .isAfter(Instant.now().minus(maxAge));
+    }
+
+    boolean canSend(RatioChecker checker) {
+        if (checker.getLastMessageMoment() == null) {
+            return true;
         }
+        return Instant.now()
+            .isAfter(checker.getLastMessageMoment().plus(Duration.ofMinutes(checker.getCooldownMinutes())));
+    }
+
+    boolean isCheckerEnabled(RatioChecker ratioChecker){
+        if (!isFresh(ratioChecker.getCurrencyNumerator()) || !isFresh(ratioChecker.getCurrencyDenominator())){
+            return false;
+        }
+        return canSend(ratioChecker);
     }
 
     public Optional<String> evaluateRatio(RatioChecker ratioChecker){
+        if (!isCheckerEnabled(ratioChecker)){
+            return Optional.empty();
+        }
         String codeNumerator = ratioChecker.getCurrencyNumerator().getName().toLowerCase(Locale.ROOT);
         BigDecimal numerator = scaleMinorUnit(codeNumerator, ratioChecker.getMinorUnitAmount1());
         BigDecimal numeratorCurrentRate = ratioChecker.getCurrencyNumerator().getPrice();
@@ -54,12 +91,18 @@ public class RatioEvaluationService {
         
         if ((ratioChecker.getTriggerCondition() == TriggerCondition.ABOVE && numeratorInDenominatorUnit.compareTo(denominator) >= 0) ||
         (ratioChecker.getTriggerCondition() == TriggerCondition.BELOW && numeratorInDenominatorUnit.compareTo(denominator) <= 0)){
+            String numeratorDescription = ratioChecker.getCurrencyNumerator().getUnitDescription();
+            String denominatorDescription = ratioChecker.getCurrencyDenominator().getUnitDescription();
             return Optional.of(
-                String.format("%s is currently %s %s, being evaluated at %s%n",
+                String.format("%s %s is %s %s %s, currently evaluated at %s %s as of %s%n",
                 convertToString( codeNumerator, numerator),
+                numeratorDescription,
                 ratioChecker.getTriggerCondition(),
-                convertToString( codeDenominator, denominator),
-                convertToString( codeDenominator, numeratorInDenominatorUnit)
+                convertToString( codeDenominator, denominator ),
+                denominatorDescription,
+                convertToString( codeDenominator, numeratorInDenominatorUnit),
+                denominatorDescription,
+                Instant.now().toString()
             ));
 
         }
@@ -109,13 +152,13 @@ public class RatioEvaluationService {
     private String btcToString(BigDecimal value) {
         return value
             .setScale(ROUNDING_BTC, RoundingMode.HALF_EVEN)
-            .toPlainString() + " bitcoins";
+            .toPlainString();
     }
 
     private String goldToString(BigDecimal value) {
         return value
             .setScale(ROUNDING_GRAMS, RoundingMode.HALF_EVEN)
-            .toPlainString()+ " grams of 24k gold";
+            .toPlainString();
     }
     private String fxToString(BigDecimal value){
         return value

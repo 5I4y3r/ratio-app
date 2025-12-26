@@ -16,6 +16,8 @@ public class RatioCheckerCreator {
             .currencyDenominator(c2)
             .minorUnitAmount2(amount2)
             .triggerCondition(tc)
+            .lastMessageMoment(null)
+            .cooldownMinutes(15L)
             .build();  
     }
 

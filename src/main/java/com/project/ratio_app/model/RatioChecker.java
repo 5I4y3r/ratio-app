@@ -1,6 +1,7 @@
 package com.project.ratio_app.model;
 
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 
 import org.hibernate.annotations.Check;
 import org.springframework.data.annotation.CreatedDate;
@@ -72,6 +73,11 @@ public class RatioChecker {
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
 
+    @Column(nullable = true)
+    private Instant lastMessageMoment;
+
+    @Column(nullable = false, updatable = true)
+    private Long cooldownMinutes;
 }

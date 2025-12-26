@@ -1,5 +1,7 @@
 package com.project.ratio_app.requests;
 
+import java.time.Duration;
+
 import com.project.ratio_app.ratioChecker.TriggerCondition;
 
 import jakarta.validation.constraints.NotNull;
@@ -32,4 +34,6 @@ public class RatioCheckerPostRequest {
 
     String name;
 
+    @Positive(message = "Cooldown must be positive")
+    Long cooldownMinutes;
 }
