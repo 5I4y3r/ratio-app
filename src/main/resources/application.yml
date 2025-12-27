@@ -36,22 +36,40 @@ logging:
 spring.config.import: optional:file:.env[.properties]
 
 jwt:
-    secret: this-is-a-very-long-secret-key-at-least-32-bytes
+    secret: ${JWT_SECRET}
 
 price:
     update:
-        delay-30s.: PT30S
+        delay-30s: PT30S
         delay-1h: PT1H
         delay-12h: PT12H
         enabled: false
     tracked-currencies: BRL,EUR,RUB
+
+ratio.evaluation.delay: PT1M
 
 rates:
     btc:
         url: https://blockchain.info/ticker
     gold:
         url: https://www.goldapi.io/api/XAU/USD
-        token: goldapi-27hzdsmjg80ibo-io
+        token: ${GOLD_API_TOKEN}
     fx:
         url: https://openexchangerates.org/api/latest.json
-        token: 1bdd63f3cf70488aae51bf19c0b25db3
+        token: ${FX_API_TOKEN}
+
+spring.mail:
+    host: smtp.yourprovider.com
+    port: 587
+    username: ${SMTP_USERNAME}
+    password: ${SMTP_PASSWORD}
+    properties:
+        mail:
+            smtp:
+                auth: true
+                starttls:
+                    enable: true
+
+app:
+    mail:
+        from: ${MAIL_FROM}

@@ -1,6 +1,5 @@
 package com.project.ratio_app.services;
 
-import java.time.Duration;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -23,6 +22,7 @@ public class RatioCheckerService {
     private final RatioCheckerRepository ratioCheckerRepository;
     private final CurrencyService currencyService;
     private final UserRepository userRepository;
+    private static final long cooldownMinutesDefault = 120L;
 
     public RatioCheckerService(RatioCheckerRepository ratioCheckerRepository, CurrencyService currencyService, UserRepository userRepository) {
         this.ratioCheckerRepository = ratioCheckerRepository;
@@ -48,7 +48,7 @@ public class RatioCheckerService {
         Currency currencyNumerator = currencyService.getCurrencyById(postRequest.getCurrencyNumeratorId());
         Currency currencyDenominator = currencyService.getCurrencyById(postRequest.getCurrencyDenominatorId());
 
-        long cooldownMinutes = postRequest.getCooldownMinutes() != null ? postRequest.getCooldownMinutes() : 15L;
+        long cooldownMinutes = postRequest.getCooldownMinutes() != null ? postRequest.getCooldownMinutes() : cooldownMinutesDefault;
 
         RatioChecker ratioChecker = RatioChecker.builder()
             .name(postRequest.getName())

@@ -4,7 +4,6 @@ package com.project.ratio_app.requests;
 
 import java.math.BigDecimal;
 
-import jakarta.persistence.Column;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

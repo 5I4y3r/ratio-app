@@ -1,6 +1,5 @@
 package com.project.ratio_app.model;
 
-import java.time.Duration;
 import java.time.Instant;
 
 import org.hibernate.annotations.Check;

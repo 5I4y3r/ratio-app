@@ -1,6 +1,5 @@
 package com.project.ratio_app.responses;
 
-import java.time.Duration;
 import java.time.Instant;
 
 public record RatioCheckerResponse(

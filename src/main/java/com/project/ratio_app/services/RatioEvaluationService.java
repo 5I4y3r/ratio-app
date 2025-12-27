@@ -12,6 +12,7 @@ import java.util.Optional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import com.project.ratio_app.email.EmailService;
 import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.model.RatioChecker;
 import com.project.ratio_app.ratioChecker.TriggerCondition;
@@ -31,21 +32,22 @@ public class RatioEvaluationService {
     private static final int ROUNDING_BTC = 8;
     private static final int ROUNDING_CENTS = 2;
     private static final int ROUNDING_GRAMS = 1;
+    private final EmailService emailService;
 
 
-    public RatioEvaluationService(RatioCheckerRepository ratioCheckerRepository) {
+    public RatioEvaluationService(RatioCheckerRepository ratioCheckerRepository, EmailService emailService) {
         this.ratioCheckerRepository = ratioCheckerRepository;
+        this.emailService = emailService;
     }
 
-    // @Scheduled(fixedDelayString = "${ratio.evaluation.delay}")
-    // @Transactional
-    // public void evaluateAll(){
-    //     List <RatioChecker> listCheckers = ratioCheckerRepository.findAll();
+    @Scheduled(fixedDelayString = "${ratio.evaluation.delay}")
+    public void evaluateAll(){
+        List <RatioChecker> listCheckers = ratioCheckerRepository.findAll();
 
-    //     for (RatioChecker checker : listCheckers) {
-    //         evaluateRatio(checker).ifPresent(System.out::println);
-    //     }
-    // }
+        for (RatioChecker checker : listCheckers) {
+            evaluateAndNotify(checker);
+        }
+    }
 
     private boolean isFresh(Currency currency) {
         Duration maxAge = switch (currency.getName().toLowerCase(Locale.ROOT)) {
@@ -164,5 +166,13 @@ public class RatioEvaluationService {
         return value
             .setScale(ROUNDING_CENTS, RoundingMode.HALF_EVEN)
             .toPlainString();
+    }
+
+    @Transactional
+    protected void evaluateAndNotify(RatioChecker checker){
+        evaluateRatio(checker).ifPresent((message) -> {
+            checker.setLastMessageMoment(Instant.now());
+            emailService.sendAsync(checker.getUser(), message);
+        });
     }
 }
