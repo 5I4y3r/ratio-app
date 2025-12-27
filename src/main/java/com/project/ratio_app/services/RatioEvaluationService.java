@@ -41,6 +41,7 @@ public class RatioEvaluationService {
     }
 
     @Scheduled(fixedDelayString = "${ratio.evaluation.delay}")
+    @Transactional
     public void evaluateAll(){
         List <RatioChecker> listCheckers = ratioCheckerRepository.findAll();
 
@@ -50,6 +51,9 @@ public class RatioEvaluationService {
     }
 
     private boolean isFresh(Currency currency) {
+        if (currency.getName().toLowerCase().equals("usd")){
+            return true;
+        }
         Duration maxAge = switch (currency.getName().toLowerCase(Locale.ROOT)) {
             case "btc" -> Duration.ofSeconds(90);
             case "xau" -> Duration.ofHours(24);
@@ -79,6 +83,7 @@ public class RatioEvaluationService {
         if (!isCheckerEnabled(ratioChecker)){
             return Optional.empty();
         }
+
         String codeNumerator = ratioChecker.getCurrencyNumerator().getName().toLowerCase(Locale.ROOT);
         BigDecimal numerator = scaleMinorUnit(codeNumerator, ratioChecker.getMinorUnitAmount1());
         BigDecimal numeratorCurrentRate = ratioChecker.getCurrencyNumerator().getPrice();
@@ -168,7 +173,6 @@ public class RatioEvaluationService {
             .toPlainString();
     }
 
-    @Transactional
     protected void evaluateAndNotify(RatioChecker checker){
         evaluateRatio(checker).ifPresent((message) -> {
             checker.setLastMessageMoment(Instant.now());
