@@ -1,9 +1,7 @@
 package com.project.ratio_app.services;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Instant;
-import java.util.Locale;
 import java.util.Optional;
 
 import org.assertj.core.api.Assertions;
@@ -12,12 +10,15 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.project.ratio_app.email.EmailService;
 import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.model.RatioChecker;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.ratioChecker.TriggerCondition;
+import com.project.ratio_app.repository.RatioCheckerRepository;
 import com.project.ratio_app.util.CurrencyCreator;
 import com.project.ratio_app.util.RatioCheckerCreator;
 import com.project.ratio_app.util.UserCreator;
@@ -27,6 +28,11 @@ public class RatioEvaluationServiceTest {
     
     @InjectMocks
     private RatioEvaluationService ratioEvaluationService;
+
+    @Mock
+    RatioCheckerRepository ratioCheckerRepository;
+    @Mock
+    EmailService emailService;
 
     User user;
     Currency currencyBtc;
