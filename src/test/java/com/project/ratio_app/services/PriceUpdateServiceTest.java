@@ -29,13 +29,11 @@ import org.springframework.scheduling.annotation.Scheduled;
 import com.project.ratio_app.client.BtcRateClient;
 import com.project.ratio_app.client.FxRateClient;
 import com.project.ratio_app.client.GoldRateClient;
-import com.project.ratio_app.exceptions.ResourceNotFoundException;
 import com.project.ratio_app.model.Currency;
 import com.project.ratio_app.repository.CurrencyRepository;
 import com.project.ratio_app.responses.FxResponse;
 import com.project.ratio_app.util.CurrencyCreator;
 
-import jakarta.transaction.Transactional;
 
 @ExtendWith(MockitoExtension.class)
 public class PriceUpdateServiceTest {
