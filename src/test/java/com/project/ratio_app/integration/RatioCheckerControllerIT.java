@@ -145,7 +145,7 @@ public class RatioCheckerControllerIT {
     @DisplayName("postRatioChecker returns 201 and checker response when successful")
     void postRatioCheckerReturns201AndCheckerResponseWhenSuccessful() {
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(c1.getId(), 1L, c2.getId(), 2L,
-            TriggerCondition.ABOVE, null, 15L);
+            TriggerCondition.ABOVE, null, 15);
         ResponseEntity<RatioCheckerResponse> response = testRestTemplate.exchange(
             "/ratio-checkers",
             HttpMethod.POST,

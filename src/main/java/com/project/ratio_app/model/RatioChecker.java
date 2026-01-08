@@ -78,5 +78,5 @@ public class RatioChecker {
     private Instant lastMessageMoment;
 
     @Column(nullable = false, updatable = true)
-    private Long cooldownMinutes;
+    private Integer cooldownMinutes;
 }

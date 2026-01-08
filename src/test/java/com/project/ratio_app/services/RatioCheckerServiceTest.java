@@ -119,7 +119,7 @@ public class RatioCheckerServiceTest {
     @DisplayName("postRatioChecker returns RatioChecker when successful")
     void postRatioChecker_returnsRatioChecker_WhenSuccessful(){
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(currencyNumerator.getId(), 2L, 
-            currencyDenominator.getId(), 4L, TriggerCondition.ABOVE, "check",15L);
+            currencyDenominator.getId(), 4L, TriggerCondition.ABOVE, "check",15);
 
         when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
             Optional.of(user)
@@ -138,7 +138,7 @@ public class RatioCheckerServiceTest {
     @DisplayName("postRatioChecker throws exception when same currency is selected")
     void postRatioChecker_throwsException_WhenSameCurrencyIsSelected(){
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(currencyNumerator.getId(), 2L, 
-            currencyNumerator.getId(), 4L, TriggerCondition.ABOVE, "check", 15L);
+            currencyNumerator.getId(), 4L, TriggerCondition.ABOVE, "check", 15);
 
         when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
             Optional.of(user)

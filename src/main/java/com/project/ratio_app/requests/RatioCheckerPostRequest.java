@@ -33,5 +33,5 @@ public class RatioCheckerPostRequest {
     String name;
 
     @Positive(message = "Cooldown must be positive")
-    Long cooldownMinutes;
+    Integer cooldownMinutes;
 }

@@ -22,7 +22,7 @@ public class RatioCheckerService {
     private final RatioCheckerRepository ratioCheckerRepository;
     private final CurrencyService currencyService;
     private final UserRepository userRepository;
-    private static final long cooldownMinutesDefault = 120L;
+    private static final Integer cooldownMinutesDefault = 120;
 
     public RatioCheckerService(RatioCheckerRepository ratioCheckerRepository, CurrencyService currencyService, UserRepository userRepository) {
         this.ratioCheckerRepository = ratioCheckerRepository;
@@ -48,7 +48,7 @@ public class RatioCheckerService {
         Currency currencyNumerator = currencyService.getCurrencyById(postRequest.getCurrencyNumeratorId());
         Currency currencyDenominator = currencyService.getCurrencyById(postRequest.getCurrencyDenominatorId());
 
-        long cooldownMinutes = postRequest.getCooldownMinutes() != null ? postRequest.getCooldownMinutes() : cooldownMinutesDefault;
+        Integer cooldownMinutes = postRequest.getCooldownMinutes() != null ? postRequest.getCooldownMinutes() : cooldownMinutesDefault;
 
         RatioChecker ratioChecker = RatioChecker.builder()
             .name(postRequest.getName())

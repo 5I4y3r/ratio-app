@@ -17,7 +17,7 @@ public class RatioCheckerCreator {
             .minorUnitAmount2(amount2)
             .triggerCondition(tc)
             .lastMessageMoment(null)
-            .cooldownMinutes(15L)
+            .cooldownMinutes(15)
             .build();  
     }
 

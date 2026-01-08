@@ -2,6 +2,7 @@ package com.project.ratio_app.services;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -32,11 +33,13 @@ public class RatioEvaluationService {
     private static final int ROUNDING_CENTS = 2;
     private static final int ROUNDING_GRAMS = 1;
     private final EmailService emailService;
+    private final Clock clock;
 
 
-    public RatioEvaluationService(RatioCheckerRepository ratioCheckerRepository, EmailService emailService) {
+    public RatioEvaluationService(RatioCheckerRepository ratioCheckerRepository, EmailService emailService, Clock clock) {
         this.ratioCheckerRepository = ratioCheckerRepository;
         this.emailService = emailService;
+        this.clock = clock;
     }
 
     @Scheduled(fixedDelayString = "${ratio.evaluation.delay}")
@@ -49,7 +52,7 @@ public class RatioEvaluationService {
         }
     }
 
-    private boolean isFresh(Currency currency) {
+    boolean isFresh(Currency currency) {
         if (currency.getName().toLowerCase().equals("usd")){
             return true;
         }
@@ -60,14 +63,14 @@ public class RatioEvaluationService {
         };
 
         return currency.getLastUpdated()
-            .isAfter(Instant.now().minus(maxAge));
+            .isAfter(Instant.now(clock).minus(maxAge));
     }
 
     boolean canSend(RatioChecker checker) {
         if (checker.getLastMessageMoment() == null) {
             return true;
         }
-        return Instant.now()
+        return Instant.now(clock)
             .isAfter(checker.getLastMessageMoment().plus(Duration.ofMinutes(checker.getCooldownMinutes())));
     }
 
@@ -108,7 +111,7 @@ public class RatioEvaluationService {
                 denominatorDescription,
                 convertToString( codeDenominator, numeratorInDenominatorUnit),
                 denominatorDescription,
-                Instant.now().toString()
+                Instant.now(clock).toString()
             ));
 
         }
@@ -174,7 +177,7 @@ public class RatioEvaluationService {
 
     protected void evaluateAndNotify(RatioChecker checker){
         evaluateRatio(checker).ifPresent((message) -> {
-            checker.setLastMessageMoment(Instant.now());
+            checker.setLastMessageMoment(Instant.now(clock));
             emailService.sendAsync(checker.getUser(), message);
         });
     }
