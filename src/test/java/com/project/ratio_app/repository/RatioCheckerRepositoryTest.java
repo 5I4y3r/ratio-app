@@ -63,7 +63,7 @@ public class RatioCheckerRepositoryTest {
 
     @Test
     @DisplayName("Save persists ratio checker when successful")
-    public void save_PersistUser_WhenSuccessful(){
+    public void save_PersistChecker_WhenSuccessful(){
         RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyDenominator, 4L,
             TriggerCondition.ABOVE);
         ratioCheckerRepository.save(ratioChecker);
@@ -74,7 +74,7 @@ public class RatioCheckerRepositoryTest {
     }
 
     @Test
-    @DisplayName("Save persists throws DataIntegrityViolationException when currencies are the same")
+    @DisplayName("Save throws DataIntegrityViolationException when currencies are the same")
     public void save_ThrowsException_WhenSameCurrency(){
         RatioChecker ratioChecker = RatioCheckerCreator.createRatioChecker(user, currencyNumerator, 2L, currencyNumerator, 4L,
             TriggerCondition.ABOVE);
