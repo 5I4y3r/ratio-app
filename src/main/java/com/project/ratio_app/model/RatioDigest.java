@@ -1,11 +1,16 @@
 package com.project.ratio_app.model;
 
+import java.time.Instant;
 import java.util.Set;
+
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,13 +21,18 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "ratio_digests")
+@EntityListeners(AuditingEntityListener.class)
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class RatioDigest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,10 +42,9 @@ public class RatioDigest {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "base_currency_name", nullable = false)
-    private String baseCurrencyName;
+    @Column(name = "base_currency_code", nullable = false)
+    private String baseCurrencyCode;
 
-    @Column(nullable = false)
     @Positive
     Long unitAmount;
 
@@ -45,7 +54,7 @@ public class RatioDigest {
         joinColumns = @JoinColumn(name = "ratio_digest_id")
     )
     @Column(name = "currency_name", nullable = false)
-    private Set<String> targetCurrencyNames;
+    private Set<String> targetCurrencies;
 
     @ElementCollection
     @CollectionTable(
@@ -61,4 +70,8 @@ public class RatioDigest {
 
     @Column(name = "alias")
     private String alias;
+
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
 }

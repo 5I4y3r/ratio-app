@@ -130,4 +130,8 @@ public class UserService {
         return userMapper.toResponse(updatedUser);
     }
 
+    public User loadUserByUsername(String username){
+        return userRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User '" + username + "'not found"));
+    }
 }

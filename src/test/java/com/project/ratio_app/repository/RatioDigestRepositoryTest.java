@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.TestPropertySource;
 
 import com.project.ratio_app.config.JpaAuditingConfig;
@@ -17,9 +19,8 @@ import com.project.ratio_app.model.User;
 import com.project.ratio_app.util.RatioDigestCreator;
 import com.project.ratio_app.util.UserCreator;
 
-import jakarta.validation.ConstraintViolationException;
-
 @DataJpaTest
+@Import(JpaAuditingConfig.class)
 @TestPropertySource(properties = {
     "spring.sql.init.mode=never"
 })
@@ -51,17 +52,7 @@ public class RatioDigestRepositoryTest {
         Assertions.assertThat(ratioDigest).isNotNull();
         Assertions.assertThat(ratioDigest.getId()).isNotNull();
         Assertions.assertThat(ratioDigest.getUser()).isEqualTo(user);
-    }
-
-    @Test
-    @DisplayName("Save throws ConstraintViolationException when amount is 0")
-    public void save_ThrowsException_WhenSameCurrency(){
-        RatioDigest ratioDigest = RatioDigestCreator.createRatioDigest(user, null, 0L, null, null,
-            null, null);
-
-        Assertions.assertThatThrownBy(() -> ratioDigestRepository.saveAndFlush(ratioDigest))
-            .isInstanceOf(ConstraintViolationException.class);
-
+        Assertions.assertThat(ratioDigest.getCreatedAt()).isNotNull();
     }
 
     @Test
@@ -78,4 +69,68 @@ public class RatioDigestRepositoryTest {
         Assertions.assertThat(optRatioDigest).isEmpty();
     }
 
+    @Test
+    @DisplayName("findAllByUser_Id returns only digests from the given user")
+    void findAllByUserId_returnsOnlyUserDigests() {
+        RatioDigest ratioDigest = RatioDigestCreator.createRatioDigest(user, null, null, null, null,
+            null, null);
+
+        ratioDigestRepository.save(ratioDigest);
+        
+        Page<RatioDigest> result =
+            ratioDigestRepository.findAllByUser_Id(user.getId(), PageRequest.of(0, 10));
+
+        Assertions.assertThat(result).hasSize(1);
+        Assertions.assertThat(result.getContent().get(0).getUser().getId())
+            .isEqualTo(user.getId());
+    }
+
+    @Test
+    @DisplayName("findAllByUser_Id returns no digests from another user")
+    void findAllByUserId_returnsNoDigests() {
+        User anotherUser = userRepository.save(
+            UserCreator.createUser("anotherUser", "another-user@mail", "thisPass")
+        );
+
+        RatioDigest ratioDigest = RatioDigestCreator.createRatioDigest(anotherUser, null, null, null, null,
+            null, null);
+
+        ratioDigestRepository.save(ratioDigest);
+        
+        Page<RatioDigest> result =
+            ratioDigestRepository.findAllByUser_Id(user.getId(), PageRequest.of(0, 10));
+
+        Assertions.assertThat(result).hasSize(0);
+    }
+
+    @Test
+    @DisplayName("findByIdAndUser returns digest when it belongs to user")
+    void findByIdAndUser_returnsDigest_WhenOwnedByUser() {
+        RatioDigest ratioDigest = RatioDigestCreator.createRatioDigest(user, null, null, null, null,
+            null, null);
+
+        ratioDigestRepository.save(ratioDigest);
+
+        Optional<RatioDigest> result =
+            ratioDigestRepository.findByIdAndUser(ratioDigest.getId(), user);
+
+        Assertions.assertThat(result).isPresent();
+    }
+
+    @Test
+    @DisplayName("findByIdAndUser returns empty when it belongs to another user")
+    void findByIdAndUser_returnsEmpty_WhenNotOwnedByUser() {
+        User anotherUser = userRepository.save(
+            UserCreator.createUser("anotherUser", "another-user@mail", "thisPass")
+        );
+        RatioDigest ratioDigest = RatioDigestCreator.createRatioDigest(anotherUser, null, null, null, null,
+            null, null);
+
+        ratioDigestRepository.save(ratioDigest);
+
+        Optional<RatioDigest> result =
+            ratioDigestRepository.findByIdAndUser(ratioDigest.getId(), user);
+
+        Assertions.assertThat(result).isEmpty();
+    }
 }

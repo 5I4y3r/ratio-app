@@ -28,7 +28,6 @@ import com.project.ratio_app.model.RatioChecker;
 import com.project.ratio_app.model.User;
 import com.project.ratio_app.ratioChecker.TriggerCondition;
 import com.project.ratio_app.repository.RatioCheckerRepository;
-import com.project.ratio_app.repository.UserRepository;
 import com.project.ratio_app.requests.RatioCheckerPostRequest;
 import com.project.ratio_app.responses.RatioCheckerResponse;
 import com.project.ratio_app.util.CurrencyCreator;
@@ -47,8 +46,8 @@ public class RatioCheckerServiceTest {
     @Mock
     private CurrencyService currencyServiceMock;
 
-    @Mock
-    private UserRepository userRepositoryMock;
+    @Mock 
+    UserService userServiceMock;
 
     private User user;
     private Currency currencyNumerator;
@@ -87,12 +86,12 @@ public class RatioCheckerServiceTest {
     }
 
     @Test
-    @DisplayName("getRatioCheckerByUser returns a page of checkers when successful")
+    @DisplayName("getRatioCheckerByUser returns a list of checkers when successful")
     void getRatioCheckerByUser_returnsListCheckers_WhenSuccessful(){
         List<RatioCheckerResponse> ratioCheckerList = createMockPage().getContent();
 
-        when(userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
-            Optional.of(user));
+        when(userServiceMock.loadUserByUsername(user.getUsername()))
+            .thenReturn(user);
         when(ratioCheckerRepositoryMock.findAllByUserAsResponse(user)).thenReturn(
             ratioCheckerList);
         List<RatioCheckerResponse> result = ratioCheckerService.getRatioCheckerByUser(user.getUsername());
@@ -105,9 +104,8 @@ public class RatioCheckerServiceTest {
     void getRatioCheckerByUser_returnsEmptyList_WhenUserHasNoChecker(){
         List<RatioCheckerResponse> emptyList = List.of();
 
-        when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
-            Optional.of(user)
-        );
+        when(userServiceMock.loadUserByUsername(user.getUsername()))
+            .thenReturn(user);
         when(ratioCheckerRepositoryMock.findAllByUserAsResponse(user)).thenReturn(
             emptyList);
         
@@ -121,9 +119,8 @@ public class RatioCheckerServiceTest {
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(currencyNumerator.getId(), 2L, 
             currencyDenominator.getId(), 4L, TriggerCondition.ABOVE, "check",15);
 
-        when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
-            Optional.of(user)
-        );
+        when(userServiceMock.loadUserByUsername(user.getUsername()))
+            .thenReturn(user);
         when(currencyServiceMock.getCurrencyById(1L)).thenReturn(currencyNumerator);
         when(currencyServiceMock.getCurrencyById(2L)).thenReturn(currencyDenominator);
         when(ratioCheckerRepositoryMock.save(any(RatioChecker.class)))
@@ -140,9 +137,8 @@ public class RatioCheckerServiceTest {
         RatioCheckerPostRequest postRequest = new RatioCheckerPostRequest(currencyNumerator.getId(), 2L, 
             currencyNumerator.getId(), 4L, TriggerCondition.ABOVE, "check", 15);
 
-        when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
-            Optional.of(user)
-        );
+        when(userServiceMock.loadUserByUsername(user.getUsername()))
+            .thenReturn(user);
         Assertions.assertThatThrownBy(() -> ratioCheckerService.postRatioChecker(postRequest, user.getUsername()))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessage("Currency 1 and Currency 2 must be different.");
@@ -155,9 +151,8 @@ public class RatioCheckerServiceTest {
              null, null);
         ratioChecker.setId(1L);
 
-        when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
-            Optional.of(user)
-        );
+        when(userServiceMock.loadUserByUsername(user.getUsername()))
+            .thenReturn(user);
         when(ratioCheckerRepositoryMock.findByIdAndUser(1L, user)).thenReturn(
             Optional.of(ratioChecker));
         doNothing().when(ratioCheckerRepositoryMock).delete(ratioChecker);
@@ -170,9 +165,8 @@ public class RatioCheckerServiceTest {
     @Test
     @DisplayName("deleteRatioChecker throws exception when not found")
     void deleteRatioChecker_ThrowsException_WhenNotFound(){
-        when (userRepositoryMock.findByUsername(user.getUsername())).thenReturn(
-            Optional.of(user)
-        );
+        when(userServiceMock.loadUserByUsername(user.getUsername()))
+            .thenReturn(user);
         when(ratioCheckerRepositoryMock.findByIdAndUser(1L, user)).thenReturn(
             Optional.empty());
 

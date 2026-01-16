@@ -8,7 +8,7 @@ import com.project.ratio_app.model.User;
 public class RatioDigestCreator {
     public static RatioDigest createRatioDigest(
         User user,
-        String baseCurrencyName,
+        String baseCurrencyCode,
         Long unitAmount,
         Set<String> targetCurrencies,
         Set<Integer> minutesOfDay,
@@ -17,13 +17,13 @@ public class RatioDigestCreator {
 ) {
     return RatioDigest.builder()
         .user(user)
-        .baseCurrencyName(
-            baseCurrencyName != null ? baseCurrencyName : "brl"
+        .baseCurrencyCode(
+            baseCurrencyCode != null ? baseCurrencyCode : "brl"
         )
         .unitAmount(
             unitAmount != null ? unitAmount : 100000L
         )
-        .targetCurrencyNames(
+        .targetCurrencies(
             targetCurrencies != null ? targetCurrencies : Set.of("usd")
         )
         .minutesOfDay(
