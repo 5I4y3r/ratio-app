@@ -105,13 +105,6 @@ public class RatioCheckerControllerIT {
         setupRatioChecker();
     }
 
-    // @GetMapping("/admin")
-    // @PreAuthorize("hasRole('ADMIN')")
-    // public ResponseEntity<Page <RatioChecker>> getRatioCheckersAdmin(Pageable pageable) {
-    //     Page<RatioChecker> ratioCheckers = ratioCheckerService.getRatioCheckers(pageable);
-    //     return ResponseEntity.ok(ratioCheckers);
-    // }
-
     @Test
     @DisplayName("getRatioCheckers returns 200 and page of ratio checkers when successful")
     void getRatioCheckersReturns200AndPageOfRatioCheckersWhenSuccessful() {

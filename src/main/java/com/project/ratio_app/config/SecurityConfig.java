@@ -55,6 +55,7 @@ public class SecurityConfig {
 
 
                 .requestMatchers("/ratio-checkers/**").authenticated()
+                .requestMatchers("/ratio-digests/**").authenticated()
                 .anyRequest().authenticated())
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint(authenticationEntryPoint())
