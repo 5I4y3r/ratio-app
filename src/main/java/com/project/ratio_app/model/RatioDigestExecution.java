@@ -1,6 +1,9 @@
 package com.project.ratio_app.model;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -49,4 +52,14 @@ public class RatioDigestExecution {
 
     @Column(name = "last_sent_at")
     private Instant lastSentAt;
+
+    public boolean wasExecutedToday(ZonedDateTime nowLocal) {
+        if (lastSentAt == null) {
+            return false;
+        }
+
+        LocalDate lastDate = lastSentAt.atZone(nowLocal.getZone()).toLocalDate();
+
+        return lastDate.equals(nowLocal.toLocalDate());
+    }
 }
